@@ -193,64 +193,6 @@
   </table>
 </div>
 
-<h3>Speculative Decoding Bonus: Built-In MTP-2 vs. DFlash-2 (<code>llama.cpp b13071</code>)</h3>
-<p>
-  We also benchmarked external block-diffusion drafting (<code>dflash2-Qwen4-35B-A3B-Q8_0.gguf</code>, <code>412 MiB</code>) head-to-head against built-in <code>MTP-2</code> on sustained 512-token, 1,024-token Official reasoning (<code>temp=1.0, reasoning_effort=low</code>), and 12K context prompts on our RTX 3090:
-</p>
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th>Config (RTX 3090)</th>
-        <th class="num">Peak VRAM</th>
-        <th class="num">512 tok (t=0, off) Mean / Max</th>
-        <th class="num">1,024 tok Official (t=1.0, low)</th>
-        <th class="num">12K Ctx (t=0 / Official)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code>plain</code></td>
-        <td class="num">21,600 MiB</td>
-        <td class="num">109.6 / 110.3 tok/s</td>
-        <td class="num">109.8 tok/s</td>
-        <td class="num">104.8 / 106.8 tok/s</td>
-      </tr>
-      <tr>
-        <td><strong><code>mtp-2</code></strong> (built-in)</td>
-        <td class="num">22,542 MiB</td>
-        <td class="num"><strong>163.3</strong> / 168.5 tok/s</td>
-        <td class="num">151.3 tok/s</td>
-        <td class="num">139.0 / <strong>125.6 tok/s</strong></td>
-      </tr>
-      <tr>
-        <td><strong><code>dflash2-n3</code></strong></td>
-        <td class="num">22,664 MiB</td>
-        <td class="num">150.0 / 174.9 tok/s</td>
-        <td class="num">160.6 tok/s (+9.3)</td>
-        <td class="num">126.3 / <strong>125.4 tok/s</strong></td>
-      </tr>
-      <tr>
-        <td><strong><code>dflash2-n4</code></strong></td>
-        <td class="num">22,641 MiB</td>
-        <td class="num">147.4 / <strong>191.6 tok/s</strong></td>
-        <td class="num"><strong>168.6 tok/s (+17.3)</strong></td>
-        <td class="num"><strong>139.4</strong> / 114.3 tok/s</td>
-      </tr>
-      <tr>
-        <td><code>dflash2-n7</code></td>
-        <td class="num">22,647 MiB</td>
-        <td class="num">131.0 / 175.6 tok/s</td>
-        <td class="num">155.5 tok/s</td>
-        <td class="num">117.0 / 92.8 tok/s (slower than plain)</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-<p>
-  <strong>Takeaway:</strong> <code>dflash2-n4</code> pushes sustained Official reasoning to <strong>168.6 tok/s</strong> (peaking at <strong>191.6 tok/s</strong>) for just +99 MiB VRAM over <code>mtp-2</code>, while <code>mtp-2</code> and <code>dflash2-n3</code> stay cliff-free at 12K stochastic context (avoid <code>n=7</code>, which drops below plain decoding at 12K).
-</p>
-
 <ul>
   <li><strong>FP16 KV vs. Q8_0 KV speed:</strong> At 38K context, <code>f16</code> KV ran <strong>171.7 tok/s</strong> vs. <strong>152.0 tok/s</strong> for <code>q8_0</code> KV (<strong>+13% faster</strong>).</li>
   <li><strong>Why 128K uses <code>q8_0</code> KV on 24 GB:</strong> 128K with <code>f16</code> KV misses 24 GB by only <strong>~299 MiB</strong> (making display-offload to an iGPU or a 32 GB card an instant unlock).</li>
