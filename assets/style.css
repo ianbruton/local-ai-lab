@@ -345,6 +345,28 @@ footer {
   gap: 10px;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1120;
+    --surface: #0f172a;
+    --surface-alt: #1e293b;
+    --ink: #f1f5f9;
+    --ink-muted: #94a3b8;
+    --border: #263348;
+    --accent: #38bdf8;
+    --accent-dark: #7dd3fc;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --code-bg: #020617;
+    --code-ink: #e2e8f0;
+  }
+  .day-pill { background: #0c4a6e; color: #7dd3fc; }
+  .callout { background: #0c2a42; }
+  .callout.warn { background: #2c2008; }
+  .callout.good { background: #072c21; }
+  .btn.primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+}
+
 @media (max-width: 600px) {
   .hero, .article { padding: 20px 18px; }
   .kpi-val { font-size: 20px; }
