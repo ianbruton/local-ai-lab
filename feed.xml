@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Local AI Lab</title>
+    <link>https://ianbruton.github.io/local-ai-lab/</link>
+    <description>Empirical local LLM systems, benchmarks, and reproducible field notes.</description>
+    <lastBuildDate>Tue, 08 Dec 2026 04:21:10 +0000</lastBuildDate>
+    <item>
+      <title>Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090</title>
+      <link>https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/</link>
+      <guid>https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/</guid>
+      <description>Measured llama.cpp setup for Qwen4-35B-A3B (UD-IQ4_XS) on a single 24 GB RTX 3090: 171.7 tok/s decode at 49K FP16 KV, 142.0 tok/s at 128K full GPU, 74.1 tok/s at 256K via GPU MoE caching, and 93.4% KV cache reuse via same-conversation compaction.</description>
+    </item>
+  </channel>
+</rss>

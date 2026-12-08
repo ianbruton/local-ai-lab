@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="700" viewBox="0 0 880 700">
+  <rect width="880" height="700" rx="14" fill="#ffffff"/>
+  <rect x="0" y="0" width="880" height="6" fill="#0284c7"/>
+
+  <!-- Header -->
+  <text x="36" y="46" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="22" font-weight="800" fill="#0f172a">Qwen4-35B-A3B (UD-IQ4_XS) Measured on Single RTX 3090 (24 GB)</text>
+  <text x="36" y="70" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="14" font-weight="500" fill="#475569">llama.cpp b13024 (CUDA 12.8)  |  Lazy-mmap 20B PLE on CPU  |  MTP-2 Speculative Decoding</text>
+
+  <!-- Panel A: Decode Speed & VRAM -->
+  <rect x="32" y="92" width="816" height="296" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="54" y="124" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="16" font-weight="800" fill="#0f172a">A. Decode Throughput Across Context &amp; Speculative Decoding Profiles</text>
+  <text x="54" y="144" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13" font-weight="500" fill="#64748b">Higher is faster (tok/s). Peak VRAM shown on the right of each bar.</text>
+
+  <!-- Scale: 0..200 tok/s => x=245..665 (width=420 => 2.1 px per tok/s) -->
+  <line x1="245" y1="164" x2="245" y2="362" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="350" y1="164" x2="350" y2="362" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="455" y1="164" x2="455" y2="362" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="560" y1="164" x2="560" y2="362" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="665" y1="164" x2="665" y2="362" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+
+  <text x="245" y="378" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">0</text>
+  <text x="350" y="378" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">50</text>
+  <text x="455" y="378" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">100</text>
+  <text x="560" y="378" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">150</text>
+  <text x="665" y="378" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">200 tok/s</text>
+
+  <!-- Bar 1: 49K FP16 MTP-2 (171.7 -> 361px) -->
+  <text x="233" y="191" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">49K FP16 KV (MTP-2)</text>
+  <rect x="245" y="172" width="361" height="30" rx="6" fill="#0284c7"/>
+  <text x="616" y="192" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="800" fill="#0369a1">171.7 tok/s  (21.91 GiB)</text>
+
+  <!-- Bar 2: 8K FP16 MTP-2 (165.8 -> 348px) -->
+  <text x="233" y="233" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="600" fill="#334155">8K FP16 KV (MTP-2)</text>
+  <rect x="245" y="214" width="348" height="30" rx="6" fill="#38bdf8"/>
+  <text x="603" y="234" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0284c7">165.8 tok/s  (+44% vs MTP-0)</text>
+
+  <!-- Bar 3: 128K Q8_0 Full GPU MTP-2 (142.0 -> 298px) -->
+  <text x="233" y="275" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">128K Q8_0 Full GPU</text>
+  <rect x="245" y="256" width="298" height="30" rx="6" fill="#059669"/>
+  <text x="553" y="276" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="800" fill="#047857">142.0 tok/s  (23.12 GiB)</text>
+
+  <!-- Bar 4: 8K Baseline MTP-0 (115.1 -> 242px) -->
+  <text x="233" y="317" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="600" fill="#64748b">8K Baseline (No MTP)</text>
+  <rect x="245" y="298" width="242" height="30" rx="6" fill="#94a3b8"/>
+  <text x="497" y="318" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#475569">115.1 tok/s  (baseline)</text>
+
+  <!-- Bar 5: 256K MoE Cached (74.1 -> 156px) -->
+  <text x="233" y="357" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">256K (12G MoE Cache)</text>
+  <rect x="245" y="338" width="156" height="24" rx="6" fill="#d97706"/>
+  <text x="411" y="355" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="800" fill="#b45309">74.1 tok/s at 151K  (21.23 GiB)</text>
+
+  <!-- Panel B: MoE Routing Sparsity (Gini = 0.805) -->
+  <rect x="32" y="408" width="816" height="262" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="54" y="440" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="16" font-weight="800" fill="#0f172a">B. Live MoE Routing Sparsity (40 Layers x 256 Experts, Top-8  |  Mean Gini = 0.805)</text>
+  <text x="54" y="460" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13" font-weight="500" fill="#64748b">Only ~25% of experts carry 90% of traffic, allowing a 12 GiB GPU cache to serve 256K context smoothly.</text>
+
+  <!-- Stacked horizontal bar showing 256 experts split: 63 hot (90%), 18 warm (+5%), 39.5 mild (+5%), 135.5 cold (<0.05%) -->
+  <!-- Total width = 768px (3.0 px per expert!) from x=56 to x=824 -->
+  <rect x="56" y="486" width="189" height="58" rx="6" fill="#0284c7"/>
+  <rect x="247" y="486" width="54" height="58" rx="4" fill="#38bdf8"/>
+  <rect x="303" y="486" width="118" height="58" rx="4" fill="#cbd5e1"/>
+  <rect x="423" y="486" width="401" height="58" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="5,4"/>
+
+  <text x="150" y="512" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="15" font-weight="800" fill="#ffffff">63 Hot Experts</text>
+  <text x="150" y="532" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="700" fill="#e0f2fe">90% traffic (4.0 GiB)</text>
+
+  <text x="274" y="519" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13" font-weight="800" fill="#0f172a">+18</text>
+  <text x="362" y="519" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="700" fill="#334155">39.5 mild</text>
+
+  <text x="623" y="512" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="15" font-weight="800" fill="#475569">135.5 Cold Experts (&lt; 0.05% each)</text>
+  <text x="623" y="532" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="600" fill="#64748b">53% of MoE weights stay lazily mmapped on host RAM</text>
+
+  <!-- 3 summary cards at bottom of Panel B -->
+  <rect x="56" y="566" width="244" height="82" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="74" y="598" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="22" font-weight="800" fill="#0284c7">4.0 GiB / 16.25 GiB</text>
+  <text x="74" y="622" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="600" fill="#475569">Covers 90% of MoE dispatches</text>
+  <text x="74" y="638" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="600" fill="#059669">75.4% VRAM saved vs full MoE</text>
+
+  <rect x="318" y="566" width="244" height="82" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="336" y="598" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="22" font-weight="800" fill="#059669">93.4% KV Reuse</text>
+  <text x="336" y="622" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="600" fill="#475569">Same-conversation compaction</text>
+  <text x="336" y="638" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="600" fill="#64748b">0 fallbacks over 15 agent turns</text>
+
+  <rect x="580" y="566" width="244" height="82" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="598" y="598" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="22" font-weight="800" fill="#d97706">~7.6 GiB RSS</text>
+  <text x="598" y="622" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="600" fill="#475569">Full-GPU host memory footprint</text>
+  <text x="598" y="638" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="600" fill="#64748b">Via --load-mode mmap --lazy-mode on</text>
+</svg>

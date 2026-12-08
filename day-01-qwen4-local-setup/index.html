@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090 | Local AI Lab</title>
+  <meta name="description" content="Measured llama.cpp setup for Qwen4-35B-A3B (UD-IQ4_XS) on a single 24 GB RTX 3090: 171.7 tok/s decode at 49K FP16 KV, 142.0 tok/s at 128K full GPU, 74.1 tok/s at 256K via GPU MoE caching, and 93.4% KV cache reuse via same-conversation compaction.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090 | Local AI Lab">
+  <meta property="og:description" content="Measured llama.cpp setup for Qwen4-35B-A3B (UD-IQ4_XS) on a single 24 GB RTX 3090: 171.7 tok/s decode at 49K FP16 KV, 142.0 tok/s at 128K full GPU, 74.1 tok/s at 256K via GPU MoE caching, and 93.4% KV cache reuse via same-conversation compaction.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090 | Local AI Lab">
+  <meta name="twitter:description" content="Measured llama.cpp setup for Qwen4-35B-A3B (UD-IQ4_XS) on a single 24 GB RTX 3090: 171.7 tok/s decode at 49K FP16 KV, 142.0 tok/s at 128K full GPU, 74.1 tok/s at 256K via GPU MoE caching, and 93.4% KV cache reuse via same-conversation compaction.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">Live H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Day 01</span>
+        <span>2026-12-08</span>
+        <span class="tag">Local LLMs</span><span class="tag">RTX 3090</span><span class="tag">llama.cpp</span><span class="tag">Qwen4</span><span class="tag">MoE</span>
+      </div>
+      <h1>Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090</h1>
+      <p class="lead">Three llama.cpp flags, measured MoE routing sparsity (Gini 0.805), and prefix-warm agent compaction that make a paid-off 24 GB GPU feel like a fast cloud endpoint.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val accent">171.7 tok/s</div><div class="kpi-lbl">49K FP16 KV decode (+44% MTP-2)</div></div><div class="kpi"><div class="kpi-val green">75.4% saved</div><div class="kpi-lbl">MoE VRAM via 63/256 hot experts</div></div><div class="kpi"><div class="kpi-val amber">93.4% reuse</div><div class="kpi-lbl">KV cache on 15-turn samesum runs</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>Why Qwen4-35B-A3B Behaves Differently on a 24 GB Card</h2>
+<p>
+  Most guides treat a 35B MoE checkpoint like a dense model: dump layers onto the GPU until VRAM runs out, then spill the rest to system RAM. On <strong>Qwen4-35B-A3B</strong> (35B total, 3B active, 40 MoE layers x 256 experts top-8), naive offloading leaves huge speed on the table because of three architectural details: a <strong>20B per-layer token embedding (PLE) table</strong>, an embedded <strong>Multi-Token Prediction (MTP)</strong> speculative head, and extreme <strong>expert routing skew</strong>.
+</p>
+<p>
+  Measured directly on a single <strong>RTX 3090 (24 GB VRAM, 30 GiB system RAM)</strong> running <code>unsloth/Qwen4-35B-A3B-GGUF</code> (<code>UD-IQ4_XS</code>) on <code>llama.cpp b13024</code> (CUDA 12.8), three flags unlock <strong>171.7 tok/s decode</strong> at 49K context, <strong>142.0 tok/s</strong> at 128K full-GPU, and <strong>74.1 tok/s</strong> all the way out to 256K context with zero OOMs.
+</p>
+
+<figure class="figure">
+  <img src="charts/qwen4_rtx3090_profiles.svg" alt="Measured RTX 3090 throughput, VRAM profiles, and MoE routing sparsity for Qwen4-35B-A3B">
+  <figcaption>
+    <strong>Figure 1.</strong> Top: measured RTX 3090 decode throughput and peak VRAM across all three 24 GB profiles (<code>llama.cpp b13024</code>, CUDA 12.8, <code>UD-IQ4_XS</code>). Bottom: live <code>LLAMA_MOE_CACHE_TRACE</code> sparsity showing why a 12 GiB GPU expert cache covers 95%+ of dispatches at 256K context.
+  </figcaption>
+</figure>
+
+<h2>The 3 Flags That Make or Break Performance</h2>
+
+<h3>1. Lazy-mmap the 20B PLE Table on CPU</h3>
+<pre><code>-ot per_layer_token_embd=CPU --load-mode mmap --lazy-mode on</code></pre>
+<p>
+  Keeping the per-layer token embedding table off VRAM and lazily memory-mapped avoids crowding the 24 GB framebuffer and avoids eagerly faulting ~32 GB of shards into system RAM. Measured peak host RSS stays at <strong>~7.6 GiB</strong> for full-GPU profiles and <strong>~13.4 GiB</strong> for the 256K MoE-cached profile. Never pass <code>--load-mode none</code> on a 32 GB RAM host.
+</p>
+
+<h3>2. Turn On Embedded MTP-2 Speculative Decoding</h3>
+<pre><code>--spec-type draft-mtp --spec-draft-n-max 2</code></pre>
+<p>
+  Qwen4 ships with an embedded Multi-Token Prediction head. Enabling <code>MTP=2</code> jumped 8K decode on our RTX 3090 from <strong>115.1 tok/s to 165.8 tok/s (+44%)</strong> and reached <strong>171.7 tok/s</strong> at 38K context with <code>f16</code> KV cache (beating both <code>MTP=0</code> and <code>MTP=1</code> at 156.4 tok/s).
+</p>
+
+<h3>3. Cache Hot MoE Experts on GPU Instead of Static Layer Splits</h3>
+<pre><code>--cpu-moe --moe-cache-mib 12288 --fit off</code></pre>
+<p>
+  Tracing live router traffic across 40 MoE layers x 256 experts (<code>LLAMA_MOE_CACHE_TRACE</code>) revealed steep routing skew:
+</p>
+<ul>
+  <li>Mean expert load-balance <strong>Gini = 0.805</strong> (<code>135.5 / 256</code> experts per layer are cold at &lt;0.05% traffic).</li>
+  <li><strong>90% of MoE expert dispatches</strong> hit only <strong>~63 / 256</strong> experts per layer (<strong>4.0 GiB</strong> vs. 16.25 GiB full MoE: <strong>75.4% VRAM saved</strong>).</li>
+  <li><strong>95% of dispatches</strong> hit only <strong>~81 / 256</strong> experts per layer (<strong>5.1 GiB</strong>).</li>
+</ul>
+<p>
+  That sparsity is why a 12 GiB dynamic GPU MoE cache lets a 24 GB RTX 3090 serve <strong>256K context at 74.1 tok/s</strong> (151K measured decode) inside 21.23 GiB VRAM.
+</p>
+
+<h2>Measured 24 GB Profiles (Plus Estimated 32 GB Headroom)</h2>
+<div class="callout warn">
+  <strong>Honesty note:</strong> Only the RTX 3090 (24 GB) rows are directly measured. RTX 5090 (32 GB) rows are extrapolated from the measured 24 GB VRAM footprint and marked as estimates until tested on 5090 silicon.
+</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Profile</th>
+        <th>GPU Target</th>
+        <th class="num">Context</th>
+        <th>KV Cache</th>
+        <th>MoE Placement</th>
+        <th class="num">Peak VRAM</th>
+        <th>Prefill / Decode</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>24gb-49k-fast</code></td>
+        <td>RTX 3090 / 4090</td>
+        <td class="num">49,152</td>
+        <td><code>f16</code></td>
+        <td>Full GPU</td>
+        <td class="num"><strong>21.91 GiB</strong></td>
+        <td><strong>3,523 / 171.7 tok/s</strong> (38K)</td>
+        <td><strong>Measured (3090)</strong></td>
+      </tr>
+      <tr>
+        <td><code>24gb-128k-balanced</code></td>
+        <td>RTX 3090 / 4090</td>
+        <td class="num">131,072</td>
+        <td><code>q8_0</code></td>
+        <td>Full GPU</td>
+        <td class="num"><strong>23.12 GiB</strong></td>
+        <td><strong>~3,400 / 142.0 tok/s</strong></td>
+        <td><strong>Measured (3090)</strong></td>
+      </tr>
+      <tr>
+        <td><code>24gb-256k-long</code></td>
+        <td>RTX 3090 / 4090</td>
+        <td class="num">262,144</td>
+        <td><code>q8_0</code></td>
+        <td>CPU + 12 GiB cache</td>
+        <td class="num"><strong>21.23 GiB</strong></td>
+        <td><strong>1,231 / 74.1 tok/s</strong> (151K)</td>
+        <td><strong>Measured (3090)</strong></td>
+      </tr>
+      <tr>
+        <td><code>32gb-128k-f16</code></td>
+        <td>RTX 5090 (32 GB)</td>
+        <td class="num">131,072</td>
+        <td><code>f16</code></td>
+        <td>Full GPU</td>
+        <td class="num">~24.3 GiB</td>
+        <td>Faster than 3090 (FP16 KV)</td>
+        <td><em>Estimated</em></td>
+      </tr>
+      <tr>
+        <td><code>32gb-256k-full-gpu</code></td>
+        <td>RTX 5090 (32 GB)</td>
+        <td class="num">262,144</td>
+        <td><code>q8_0</code></td>
+        <td>Full GPU (no offload)</td>
+        <td class="num">~26.5 GiB</td>
+        <td>Full-GPU speed at 256K</td>
+        <td><em>Estimated</em></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ul>
+  <li><strong>FP16 KV vs. Q8_0 KV speed:</strong> At 38K context, <code>f16</code> KV ran <strong>171.7 tok/s</strong> vs. <strong>152.0 tok/s</strong> for <code>q8_0</code> KV (<strong>+13% faster</strong>).</li>
+  <li><strong>Why 128K uses <code>q8_0</code> KV on 24 GB:</strong> 128K with <code>f16</code> KV misses 24 GB by only <strong>~299 MiB</strong> (making display-offload to an iGPU or a 32 GB card an instant unlock).</li>
+  <li><strong>Chat template gotcha:</strong> Qwen4's Jinja template accepts <code>reasoning_effort</code> values of <code>low</code>, <code>high</code>, and <code>xhigh</code> only (passing <code>"medium"</code> is rejected).</li>
+</ul>
+
+<h2>Keeping 49K Fast Across Multi-Hour Agent Runs: The 3-Layer Memory Stack</h2>
+<p>
+  Why bother keeping a fast <strong>49K FP16</strong> window if real coding agents blow past 49K tokens? Because naive agent harnesses destroy their own KV cache on compaction: they spin up a separate summarization request with a new system prompt and a flattened transcript, forcing <code>llama-server</code> to re-prefill the entire conversation from scratch.
+</p>
+<div class="callout good">
+  <strong>Measured fix (<code>samesum</code>):</strong> Send the compaction prompt as <em>one more user turn</em> inside the exact same conversation (byte-identical system prompt, history, and tool schemas). On RTX 3090 (<code>24gb-49k-fast</code>), this achieved <strong>93.4% KV cache reuse</strong> across a 15-turn coding session with <strong>0 fallback compactions</strong>.
+</div>
+<ol>
+  <li><strong>Layer 1: Warm KV / Prefix Checkpointing (<code>samesum</code> + <code>--ctx-checkpoints 4 --cache-ram 0</code>).</strong> Keep the opening prefix byte-identical so compaction prefills only the tiny final instruction turn (&lt;1s).</li>
+  <li><strong>Layer 2: Compact Working-Memory Register (<code>&lt;subtext&gt;</code>).</strong> Carry a stripped ~105-word state register (<code>INVARIANTS</code>, <code>ACTIVE_STATE</code>, <code>SUPERSEDED</code>) across turns and resets so locked constraints survive compaction without bloating VRAM. (Full 58-run DOE coming in Day 02!)</li>
+  <li><strong>Layer 3: Lossless Local Pointer Store (Optional Pattern).</strong> Index every raw turn and tool output once into a local SQLite full-text database, emit compact reference IDs in summaries, and pull verbatim lines on demand instead of pinning 200K tokens hot in VRAM.</li>
+</ol>
+
+<details>
+  <summary>Reproducible Quickstart Commands (llama.cpp b13024+, CUDA 12.8+)</summary>
+  <pre><code># 1. Clone the setup repo (includes serve.sh, profiles, samesum extension, and subtext proxy)
+git clone https://github.com/ianbruton/qwen4-35b-local-setup.git
+cd qwen4-35b-local-setup
+
+# 2. Download Qwen4-35B-A3B UD-IQ4_XS shards (~32.04 GB on disk)
+hf download unsloth/Qwen4-35B-A3B-GGUF \
+  --include "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-0000*-of-00002.gguf" \
+  --local-dir ./models/qwen4-35b-a3b
+
+# 3. Launch the fastest 24 GB profile (49K FP16 KV + MTP-2 -> 171.7 tok/s measured on RTX 3090)
+./serve.sh \
+  --profile 24gb-49k-fast \
+  --server /path/to/llama-server \
+  --model ./models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf</code></pre>
+</details>
+
+<h2>Coming Up Tomorrow (Day 02)</h2>
+<p>
+  In Day 02, we publish the full 58-run Design of Experiments on Layer 2 (<code>&lt;subtext&gt;</code>): why a ~105-word private working-memory register peaks at 53/56 across two different models and three thinking budgets, and why crossing ~140 words triggers a sudden cliff collapse.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>

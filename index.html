@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes</title>
+  <meta name="description" content="Daily empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
+  <meta property="og:description" content="Daily empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
+  <meta name="twitter:description" content="Daily empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="./">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">Live H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row"><span class="day-pill">30-Day Research Log</span><span>Single RTX 3090  |  Open Weights  |  Reproducible Data</span></div>
+      <h1>Local AI Lab</h1>
+      <p class="lead">Daily empirical field notes on local LLM throughput, ternary quantization, dual-channel working memory, and operational competence benchmarks. Every number is measured on real hardware with open code and honest negative results.</p>
+      <div class="cta-bar">
+        <a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup" target="_blank" rel="noopener">Qwen4 Local Setup Repo</a>
+        <a class="btn" href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">Live 30-Day Colab H100 Audit</a>
+      </div>
+    </section>
+    <section class="post-list">
+      <a class="post-card" href="day-01-qwen4-local-setup/">
+        <div class="meta-row">
+          <span class="day-pill">Day 01</span>
+          <span>2026-12-08</span>
+          <span class="tag">Local LLMs</span><span class="tag">RTX 3090</span><span class="tag">llama.cpp</span><span class="tag">Qwen4</span><span class="tag">MoE</span>
+        </div>
+        <h2>Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090</h2>
+        <p>Measured llama.cpp setup for Qwen4-35B-A3B (UD-IQ4_XS) on a single 24 GB RTX 3090: 171.7 tok/s decode at 49K FP16 KV, 142.0 tok/s at 128K full GPU, 74.1 tok/s at 256K via GPU MoE caching, and 93.4% KV cache reuse via same-conversation compaction.</p>
+        <div style="font-size:13px;font-weight:700;color:#0369a1;">171.7 tok/s 49K FP16 KV decode (+44% MTP-2)  |  75.4% saved MoE VRAM via 63/256 hot experts  |  93.4% reuse KV cache on 15-turn samesum runs</div>
+      </a>
+    </section>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>
