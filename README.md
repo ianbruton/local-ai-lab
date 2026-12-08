@@ -1,9 +1,14 @@
 # Local AI Lab
 
-Read the formatted HTML field notes and interactive charts here: **https://ianbruton.github.io/local-ai-lab/**
+Read the formatted HTML field notes and charts here: **[https://ianbruton.github.io/local-ai-lab/](https://ianbruton.github.io/local-ai-lab/)** ([RSS](https://ianbruton.github.io/local-ai-lab/feed.xml))
 
 ## Published Field Notes
 
-- **Day 01 (2026-12-08):** [Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090](https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/)
+- **Note #01 (2026-12-08):** [Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090](https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup)
+
+## Companion Repositories
+
+- **[qwen4-35b-local-setup](https://github.com/ianbruton/qwen4-35b-local-setup):** Ready-to-run `llama.cpp` profiles (RTX 3090 / 4090 / 5090), Bonsai 2.5 setup, `samesum` KV compaction, and `subtext_proxy.py` (MIT)
+- **[colab-h100-availability-audit](https://github.com/ianbruton/colab-h100-availability-audit):** Live sanitized Google Colab H100 availability telemetry & Clopper-Pearson bounds
 
 MIT Licensed.
