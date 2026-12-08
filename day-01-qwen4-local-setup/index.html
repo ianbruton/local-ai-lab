@@ -90,9 +90,9 @@
   That sparsity is why a 12 GiB dynamic GPU MoE cache lets a 24 GB RTX 3090 serve <strong>256K context at 74.1 tok/s</strong> (151K measured decode) inside 21.23 GiB VRAM.
 </p>
 
-<h2>Measured 24 GB Profiles (Plus Estimated 32 GB Headroom)</h2>
-<div class="callout warn">
-  <strong>Honesty note:</strong> Only the RTX 3090 (24 GB) rows are directly measured. RTX 5090 (32 GB) rows are extrapolated from the measured 24 GB VRAM footprint and marked as estimates until tested on 5090 silicon.
+<h2>Measured 24 GB &amp; 32 GB Profiles (RTX 3090, 4090, and 5090)</h2>
+<div class="callout">
+  <strong>Measurement note:</strong> RTX 3090 rows were measured bare-metal on a Ryzen 7 7800X3D + NVMe (<code>llama.cpp b13024</code>, CUDA 12.8). RTX 4090 and RTX 5090 rows were measured directly on RunPod cloud instances (<code>llama.cpp b13024</code>, CUDA 12.8, Ubuntu 24.04). Because <code>-ot per_layer_token_embd=CPU --lazy-mode on</code> faults PLE pages on CPU, cloud FUSE <code>/workspace</code> storage adds page-fault overhead to decode on the 4090/5090 pods; bare-metal NVMe 4090/5090 rigs will decode even faster.
 </div>
 <div class="table-wrap">
   <table>
@@ -111,23 +111,53 @@
     <tbody>
       <tr>
         <td><code>24gb-49k-fast</code></td>
-        <td>RTX 3090 / 4090</td>
+        <td>RTX 3090 (24 GB)</td>
         <td class="num">49,152</td>
         <td><code>f16</code></td>
         <td>Full GPU</td>
         <td class="num"><strong>21.91 GiB</strong></td>
         <td><strong>3,523 / 171.7 tok/s</strong> (38K)</td>
-        <td><strong>Measured (3090)</strong></td>
+        <td><strong>Measured (bare-metal)</strong></td>
+      </tr>
+      <tr>
+        <td><code>24gb-49k-fast</code></td>
+        <td>RTX 4090 (24 GB)</td>
+        <td class="num">49,152</td>
+        <td><code>f16</code></td>
+        <td>Full GPU</td>
+        <td class="num"><strong>21.05 GiB</strong></td>
+        <td><strong>7,674 / 151.9 tok/s</strong> (8.7K, FUSE)</td>
+        <td><strong>Measured (cloud)</strong></td>
+      </tr>
+      <tr>
+        <td><code>24gb-49k-fast</code></td>
+        <td>RTX 5090 (32 GB)</td>
+        <td class="num">49,152</td>
+        <td><code>f16</code></td>
+        <td>Full GPU</td>
+        <td class="num"><strong>21.21 GiB</strong></td>
+        <td><strong>9,308 / 231.1 tok/s</strong> (8.7K, FUSE)</td>
+        <td><strong>Measured (cloud)</strong></td>
       </tr>
       <tr>
         <td><code>24gb-128k-balanced</code></td>
-        <td>RTX 3090 / 4090</td>
+        <td>RTX 3090 (24 GB)</td>
         <td class="num">131,072</td>
         <td><code>q8_0</code></td>
         <td>Full GPU</td>
         <td class="num"><strong>23.12 GiB</strong></td>
         <td><strong>~3,400 / 142.0 tok/s</strong></td>
-        <td><strong>Measured (3090)</strong></td>
+        <td><strong>Measured (bare-metal)</strong></td>
+      </tr>
+      <tr>
+        <td><code>24gb-128k-balanced</code></td>
+        <td>RTX 4090 / 5090</td>
+        <td class="num">131,072</td>
+        <td><code>q8_0</code></td>
+        <td>Full GPU</td>
+        <td class="num"><strong>22.31 / 22.46 GiB</strong></td>
+        <td><strong>7,585 / 147.7</strong> (4090) &bull; <strong>9,385 / 222.3</strong> (5090)</td>
+        <td><strong>Measured (cloud)</strong></td>
       </tr>
       <tr>
         <td><code>24gb-256k-long</code></td>
@@ -137,7 +167,7 @@
         <td>CPU + 12 GiB cache</td>
         <td class="num"><strong>21.23 GiB</strong></td>
         <td><strong>1,231 / 74.1 tok/s</strong> (151K)</td>
-        <td><strong>Measured (3090)</strong></td>
+        <td><strong>Measured (bare-metal)</strong></td>
       </tr>
       <tr>
         <td><code>32gb-128k-f16</code></td>
@@ -145,9 +175,9 @@
         <td class="num">131,072</td>
         <td><code>f16</code></td>
         <td>Full GPU</td>
-        <td class="num">~24.3 GiB</td>
-        <td>Faster than 3090 (FP16 KV)</td>
-        <td><em>Estimated</em></td>
+        <td class="num"><strong>23.65 GiB</strong></td>
+        <td><strong>9,443 / 247.2 tok/s</strong> (26K, FUSE)</td>
+        <td><strong>Measured (cloud)</strong></td>
       </tr>
       <tr>
         <td><code>32gb-256k-full-gpu</code></td>
@@ -155,13 +185,71 @@
         <td class="num">262,144</td>
         <td><code>q8_0</code></td>
         <td>Full GPU (no offload)</td>
-        <td class="num">~26.5 GiB</td>
-        <td>Full-GPU speed at 256K</td>
-        <td><em>Estimated</em></td>
+        <td class="num"><strong>25.16 GiB</strong></td>
+        <td><strong>8,274 / 184.2 tok/s</strong> (61K, FUSE)</td>
+        <td><strong>Measured (cloud)</strong></td>
       </tr>
     </tbody>
   </table>
 </div>
+
+<h3>Speculative Decoding Bonus: Built-In MTP-2 vs. DFlash-2 (<code>llama.cpp b13071</code>)</h3>
+<p>
+  We also benchmarked external block-diffusion drafting (<code>dflash2-Qwen4-35B-A3B-Q8_0.gguf</code>, <code>412 MiB</code>) head-to-head against built-in <code>MTP-2</code> on sustained 512-token, 1,024-token Official reasoning (<code>temp=1.0, reasoning_effort=low</code>), and 12K context prompts on our RTX 3090:
+</p>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Config (RTX 3090)</th>
+        <th class="num">Peak VRAM</th>
+        <th class="num">512 tok (t=0, off) Mean / Max</th>
+        <th class="num">1,024 tok Official (t=1.0, low)</th>
+        <th class="num">12K Ctx (t=0 / Official)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>plain</code></td>
+        <td class="num">21,600 MiB</td>
+        <td class="num">109.6 / 110.3 tok/s</td>
+        <td class="num">109.8 tok/s</td>
+        <td class="num">104.8 / 106.8 tok/s</td>
+      </tr>
+      <tr>
+        <td><strong><code>mtp-2</code></strong> (built-in)</td>
+        <td class="num">22,542 MiB</td>
+        <td class="num"><strong>163.3</strong> / 168.5 tok/s</td>
+        <td class="num">151.3 tok/s</td>
+        <td class="num">139.0 / <strong>125.6 tok/s</strong></td>
+      </tr>
+      <tr>
+        <td><strong><code>dflash2-n3</code></strong></td>
+        <td class="num">22,664 MiB</td>
+        <td class="num">150.0 / 174.9 tok/s</td>
+        <td class="num">160.6 tok/s (+9.3)</td>
+        <td class="num">126.3 / <strong>125.4 tok/s</strong></td>
+      </tr>
+      <tr>
+        <td><strong><code>dflash2-n4</code></strong></td>
+        <td class="num">22,641 MiB</td>
+        <td class="num">147.4 / <strong>191.6 tok/s</strong></td>
+        <td class="num"><strong>168.6 tok/s (+17.3)</strong></td>
+        <td class="num"><strong>139.4</strong> / 114.3 tok/s</td>
+      </tr>
+      <tr>
+        <td><code>dflash2-n7</code></td>
+        <td class="num">22,647 MiB</td>
+        <td class="num">131.0 / 175.6 tok/s</td>
+        <td class="num">155.5 tok/s</td>
+        <td class="num">117.0 / 92.8 tok/s (slower than plain)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  <strong>Takeaway:</strong> <code>dflash2-n4</code> pushes sustained Official reasoning to <strong>168.6 tok/s</strong> (peaking at <strong>191.6 tok/s</strong>) for just +99 MiB VRAM over <code>mtp-2</code>, while <code>mtp-2</code> and <code>dflash2-n3</code> stay cliff-free at 12K stochastic context (avoid <code>n=7</code>, which drops below plain decoding at 12K).
+</p>
 
 <ul>
   <li><strong>FP16 KV vs. Q8_0 KV speed:</strong> At 38K context, <code>f16</code> KV ran <strong>171.7 tok/s</strong> vs. <strong>152.0 tok/s</strong> for <code>q8_0</code> KV (<strong>+13% faster</strong>).</li>
