@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="8" fill="#0284c7"/>
+  <rect x="72" y="64" width="440" height="38" rx="19" fill="#0284c7" fill-opacity="0.18" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="94" y="89" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#38bdf8" letter-spacing="1">LOCAL AI LAB  |  NOTE 02  |  2026-12-09</text>
+  <text x="72" y="185" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="46" font-weight="800" fill="#ffffff" letter-spacing="-1">The ~105-Word Working-Memory Sweet</text><text x="72" y="241" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="46" font-weight="800" fill="#ffffff" letter-spacing="-1">Spot (and Sudden Width Cliff at ~140</text><text x="72" y="297" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="46" font-weight="800" fill="#ffffff" letter-spacing="-1">Words)</text>
+  <text x="72" y="367" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="22" font-weight="500" fill="#94a3b8">58 controlled runs across 30 GiB Qwen4-35B-A3B and 5.93 GB Ternary Bonsai 2.5 show</text><text x="72" y="399" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="22" font-weight="500" fill="#94a3b8">unconstrained thinking degrading monotonically while a compact stripped &lt;subtext&gt;</text>
+  <rect x="72" y="418" width="330" height="130" rx="14" fill="#1e293b" stroke="#334155" stroke-width="1.5"/><text x="94" y="478" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="39" font-weight="800" fill="#34d399">53 / 56</text><text x="94" y="518" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="16.5" font-weight="600" fill="#cbd5e1">Triple-reproduced ~105w peak</text><rect x="435" y="418" width="330" height="130" rx="14" fill="#1e293b" stroke="#334155" stroke-width="1.5"/><text x="457" y="478" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="39" font-weight="800" fill="#38bdf8">+19.6 pp</text><text x="457" y="518" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="16.5" font-weight="600" fill="#cbd5e1">Bonsai B=4096 lift (42 -&gt; 53/56)</text><rect x="798" y="418" width="330" height="130" rx="14" fill="#1e293b" stroke="#334155" stroke-width="1.5"/><text x="820" y="478" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="39" font-weight="800" fill="#fbbf24">~140 words</text><text x="820" y="518" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="16.5" font-weight="600" fill="#cbd5e1">Sharp width cliff across all 3 curves</text>
+  <text x="72" y="594" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="17" font-weight="600" fill="#64748b">ianbruton.github.io/local-ai-lab  |  Reproducible Local AI Engineering</text>
+</svg>

@@ -10,11 +10,11 @@
   <meta property="og:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
   <meta property="og:description" content="Empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
   <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/">
-  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/og-card.png">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
   <meta name="twitter:description" content="Empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
-  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/og-card.png">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/og-card.png">
   <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
   <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -45,6 +45,16 @@
       </div>
     </section>
     <section class="post-list">
+      <a class="post-card" href="day-02-subtext-width-cliff/">
+        <div class="meta-row">
+          <span class="day-pill">Note #02</span>
+          <span>2026-12-09</span>
+          <span class="tag">Agent Memory</span><span class="tag">Reasoning</span><span class="tag">DOE</span><span class="tag">Qwen4</span><span class="tag">Bonsai 2.5</span>
+        </div>
+        <h2>The ~105-Word Working-Memory Sweet Spot (and Sudden Width Cliff at ~140 Words)</h2>
+        <p>58-run Design of Experiments across 2 models and 6 thinking budgets: unconstrained Bonsai Control degrades from 49/56 to 42/56 as thinking budget rises, while a ~105-word stripped &lt;subtext&gt; register hits 53/56 (+19.6pp at B=4096) before collapsing past ~140 words.</p>
+        <div style="font-size:13px;font-weight:700;color:#0369a1;">53 / 56 Triple-reproduced ~105w peak  |  +19.6 pp Bonsai B=4096 lift (42 -&gt; 53/56)  |  ~140 words Sharp width cliff across all 3 curves</div>
+      </a>
       <a class="post-card" href="day-01-qwen4-local-setup/">
         <div class="meta-row">
           <span class="day-pill">Note #01</span>

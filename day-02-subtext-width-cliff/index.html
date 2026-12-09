@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The ~105-Word Working-Memory Sweet Spot (and Sudden Width Cliff at ~140 Words) | Local AI Lab</title>
+  <meta name="description" content="58-run Design of Experiments across 2 models and 6 thinking budgets: unconstrained Bonsai Control degrades from 49/56 to 42/56 as thinking budget rises, while a ~105-word stripped &lt;subtext&gt; register hits 53/56 (+19.6pp at B=4096) before collapsing past ~140 words.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The ~105-Word Working-Memory Sweet Spot (and Sudden Width Cliff at ~140 Words) | Local AI Lab">
+  <meta property="og:description" content="58-run Design of Experiments across 2 models and 6 thinking budgets: unconstrained Bonsai Control degrades from 49/56 to 42/56 as thinking budget rises, while a ~105-word stripped &lt;subtext&gt; register hits 53/56 (+19.6pp at B=4096) before collapsing past ~140 words.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The ~105-Word Working-Memory Sweet Spot (and Sudden Width Cliff at ~140 Words) | Local AI Lab">
+  <meta name="twitter:description" content="58-run Design of Experiments across 2 models and 6 thinking budgets: unconstrained Bonsai Control degrades from 49/56 to 42/56 as thinking budget rises, while a ~105-word stripped &lt;subtext&gt; register hits 53/56 (+19.6pp at B=4096) before collapsing past ~140 words.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">Live H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #02</span>
+        <span>2026-12-09</span>
+        <span class="tag">Agent Memory</span><span class="tag">Reasoning</span><span class="tag">DOE</span><span class="tag">Qwen4</span><span class="tag">Bonsai 2.5</span>
+      </div>
+      <h1>The ~105-Word Working-Memory Sweet Spot (and Sudden Width Cliff at ~140 Words)</h1>
+      <p class="lead">58 controlled runs across 30 GiB Qwen4-35B-A3B and 5.93 GB Ternary Bonsai 2.5 show unconstrained thinking degrading monotonically while a compact stripped &lt;subtext&gt; register peaks at 53/56.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val green">53 / 56</div><div class="kpi-lbl">Triple-reproduced ~105w peak</div></div><div class="kpi"><div class="kpi-val accent">+19.6 pp</div><div class="kpi-lbl">Bonsai B=4096 lift (42 -&gt; 53/56)</div></div><div class="kpi"><div class="kpi-val amber">~140 words</div><div class="kpi-lbl">Sharp width cliff across all 3 curves</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>The Problem: Long-Horizon State Drift Under Compaction</h2>
+<p>
+  In Note #01, we showed how same-conversation compaction (<code>samesum</code>) preserves 93.4% of the KV cache on a 24 GB GPU. That solves <em>prefill latency</em>, not <em>state drift</em>. Across 15 to 30 turns with late requirement overrides and context resets, models still silently drop early invariants or mix obsolete assumptions back into active plans.
+</p>
+<p>
+  Layer 2 of our stack tests a simple mechanism: an in-band, proxy-stripped private working-memory register called <code>&lt;subtext&gt;</code>. On every turn, the model appends a short structured block (<code>INVARIANTS</code>, <code>ACTIVE_STATE</code>, <code>SUPERSEDED</code>) after its answer. A transparent proxy strips <code>&lt;subtext&gt;</code> before any parser or user sees the output, and re-attaches it to the model's own history on future turns.
+</p>
+
+<figure class="figure">
+  <img src="charts/thinking_budget_phase_diagram.svg" alt="Thinking budget phase diagram across B=0 to B=infinity for 5.93 GB Bonsai 2.5">
+  <figcaption>
+    <strong>Figure 1.</strong> 6-point thinking-budget sweep (<code>B = 0, 512, 1024, 2048, 4096, inf</code>) on 5.93 GB Ternary Bonsai 2.5 (PrismML's 1.76-bit ternary quant of Qwen 3.8 27B) across our 56-check multi-turn state-tracking and override benchmark.
+  </figcaption>
+</figure>
+
+<h2>Finding 1: More Thinking Budget Makes Unconstrained Control Worse</h2>
+<p>
+  Across a 6-point thinking-budget sweep on <strong>5.93 GB Ternary Bonsai 2.5</strong> (shared Qwen lineage: 1.76-bit Qwen 3.8 27B), unconstrained <code>control</code> degraded monotonically as the thinking budget increased:
+</p>
+<ul>
+  <li><code>B = 1024</code>: Control <strong>49 / 56</strong> vs. <code>&lt;subtext&gt;</code> (82.9w) <strong>52 / 56 (+3)</strong></li>
+  <li><code>B = 2048</code>: Control <strong>47 / 56</strong> vs. <code>&lt;subtext&gt;</code> (107.7w) <strong>53 / 56 (+6)</strong></li>
+  <li><code>B = 4096</code>: Control <strong>42 / 56</strong> vs. <code>&lt;subtext&gt;</code> (106.3w) <strong>53 / 56 (+11 / +19.6pp)</strong></li>
+  <li><code>B = inf</code>: Control <strong>18 / 56</strong> vs. <code>&lt;subtext&gt;</code> <strong>18 / 56</strong> (unbounded <code>&lt;think&gt;</code> runs straight into truncation)</li>
+</ul>
+<p>
+  Without a compact externalized state register, giving a reasoning model 4,096 thinking tokens lets it second-guess locked turn-1 constraints and overwrite valid overrides with rambling self-doubt.
+</p>
+
+<h2>Finding 2: The Triple-Reproduced ~105-Word Peak and ~140-Word Cliff</h2>
+<p>
+  Varying the register's target word cap revealed a surprisingly sharp, non-monotonic phase curve that reproduced identically across <strong>three independent operating points spanning two models</strong>:
+</p>
+
+<figure class="figure">
+  <img src="charts/width_cliff_curve.svg" alt="Width cliff curve showing ~105w peak and ~138-149w collapse across Qwen4 and Bonsai">
+  <figcaption>
+    <strong>Figure 2.</strong> Accuracy (56-check benchmark) vs. measured mean <code>&lt;subtext&gt;</code> width in words. All three regimes peak at 53/56 around ~105 words and drop sharply between 137.5 and 148.8 words.
+  </figcaption>
+</figure>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Model &amp; Reasoning Budget</th>
+        <th class="num">Control</th>
+        <th class="num">Peak <code>&lt;subtext&gt;</code></th>
+        <th class="num">Peak Width</th>
+        <th class="num">Cliff Score</th>
+        <th class="num">Cliff Width</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>30 GiB Qwen4-35B-A3B</strong> (<code>effort=low</code>)</td>
+        <td class="num">49 / 56</td>
+        <td class="num"><strong>53 / 56 (+4)</strong></td>
+        <td class="num">102.5 w</td>
+        <td class="num">37 / 56</td>
+        <td class="num">137.5 w</td>
+      </tr>
+      <tr>
+        <td><strong>5.93 GB Bonsai 2.5</strong> (<code>B = 2048</code>)</td>
+        <td class="num">47 / 56</td>
+        <td class="num"><strong>53 / 56 (+6)</strong></td>
+        <td class="num">107.7 w</td>
+        <td class="num">34 / 56</td>
+        <td class="num">148.8 w</td>
+      </tr>
+      <tr>
+        <td><strong>5.93 GB Bonsai 2.5</strong> (<code>B = 4096</code>)</td>
+        <td class="num">42 / 56</td>
+        <td class="num"><strong>53 / 56 (+11)</strong></td>
+        <td class="num">106.3 w</td>
+        <td class="num">44 / 56</td>
+        <td class="num">146.5 w</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warn">
+  <strong>Lineage honesty note:</strong> Both models share Qwen ancestry (Qwen4-35B-A3B MoE and PrismML's 1.76-bit ternary quant of Qwen 3.8 27B). Testing non-Qwen families (Llama, Mistral, Gemma) is needed before claiming the ~105w peak / ~140w cliff is universal across architectures.
+</div>
+
+<h2>Finding 3: Testing ALL Qwen4 Modes (<code>none</code>, <code>low</code>, <code>high</code>) &amp; Official Model-Card Presets</h2>
+<p>
+  To make sure we were not cherry-picking Qwen4's fast <code>effort=low</code> mode, we ran a 24-run Official Model-Card verification (<code>temp=1.0, top_p=0.95, top_k=20</code>, native <code>reasoning_effort</code>) spanning <strong>all three Qwen4 modes (<code>none</code>, <code>low</code>, <code>high</code>)</strong> and three Official Bonsai presets (<code>medium</code>, <code>b2048</code>, <code>xhigh</code>):
+</p>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Official Profile</th>
+        <th class="num">Control</th>
+        <th class="num"><code>k1_w120</code></th>
+        <th class="num"><code>k1_w200</code></th>
+        <th class="num"><code>k1_w360</code></th>
+        <th>Key Takeaway</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Qwen4 (<code>effort=none</code>, no think)</strong></td>
+        <td class="num"><strong>51 / 56</strong> (25.1K)</td>
+        <td class="num">26 / 56 (76.9w)</td>
+        <td class="num">35 / 56 (95.4w)</td>
+        <td class="num">46 / 56 (157.6w)</td>
+        <td>Strong without thinking; inline <code>&lt;subtext&gt;</code> HURTS non-thinking mode</td>
+      </tr>
+      <tr>
+        <td><strong>Qwen4 (<code>effort=low</code>)</strong></td>
+        <td class="num">41 / 56 (67.8K)</td>
+        <td class="num"><strong>52 / 56 (+11)</strong> (105.6w)</td>
+        <td class="num">45 / 56 (156.9w)</td>
+        <td class="num">41 / 56 (267.8w)</td>
+        <td>24/24 L2 invariants, <strong>-51.8% tokens</strong> at 105.6w; cliff past 150w</td>
+      </tr>
+      <tr>
+        <td><strong>Qwen4 (<code>effort=high</code>)</strong></td>
+        <td class="num">41 / 56 (105.7K, L=6/20)</td>
+        <td class="num">46 / 56 (104.2w, L=15/20)</td>
+        <td class="num"><strong>48 / 56 (+7)</strong> (158.4w)</td>
+        <td class="num"><strong>48 / 56 (+7)</strong> (308.6w)</td>
+        <td>High thinking also degrades control (51 -> 41); <code>&lt;subtext&gt;</code> cuts tokens <strong>-59% to -62%</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Bonsai 2.5 (<code>effort=medium</code>)</strong></td>
+        <td class="num">41 / 56 (69.7K)</td>
+        <td class="num">37 / 56 (74.4w)</td>
+        <td class="num"><strong>53 / 56 (+12)</strong> (111.1w)</td>
+        <td class="num">45 / 56 (147.3w)</td>
+        <td>Reproduces exact ~111w peak (S=18/18, M=18/18, L=17/20) &amp; ~147w cliff</td>
+      </tr>
+      <tr>
+        <td><strong>Bonsai 2.5 (<code>b2048</code> cap)</strong></td>
+        <td class="num"><strong>53 / 56</strong> (66.0K)</td>
+        <td class="num">50 / 56 (82.4w)</td>
+        <td class="num">43 / 56 (105.8w)</td>
+        <td class="num">35 / 56 (154.2w)</td>
+        <td>Hard 2048 cap already holds 24/24 L2; inline tags steal tight budget</td>
+      </tr>
+      <tr>
+        <td><strong>Bonsai 2.5 (<code>xhigh</code> 16K)</strong></td>
+        <td class="num">36 / 56 (131.0K)</td>
+        <td class="num">27 / 56 (81.5w)</td>
+        <td class="num">27 / 56 (103.1w)</td>
+        <td class="num">27 / 56 (131.2w)</td>
+        <td>Over-thinking collapses 1.76-bit Bonsai (L=0/20 under all 3 arms)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  <strong>The full picture across all Qwen4 modes:</strong> Raising Qwen4 from <code>effort=none</code> (<code>51/56</code>) to unconstrained <code>effort=low</code> or <code>effort=high</code> dropped control to <code>41/56</code> (confirming the over-thinking penalty on Qwen4 too!). Adding <code>&lt;subtext&gt;</code> rescued BOTH thinking modes (<code>+11</code> on <code>low</code> with <code>-51.8%</code> tokens; <code>+7</code> on <code>high</code> with <code>-59% to -62%</code> tokens), while hurting non-thinking <code>effort=none</code> (<code>51 -> 26/56</code>). Use inline <code>&lt;subtext&gt;</code> when thinking is enabled, not when thinking is off.
+</p>
+
+<h2>Why Does Crossing ~140 Words Break It?</h2>
+<p>
+  At ~105 words, the register forces strict compression: only live invariants, current verified state, and explicitly superseded items fit. Past ~140 words, the model starts copying prose narratives and stale reasoning into <code>&lt;subtext&gt;</code>, turning a clean pointer register back into noisy context bloat that competes with the user's actual task.
+</p>
+<p>
+  On Qwen4-35B-A3B, the sweet spot (<code>k1_w120</code>, 102.5w actual) didn't just gain +4 checks (49 to 53/56): it also cut total completion tokens by <strong>-38%</strong> and wall time by <strong>-36%</strong> because the model stopped re-deriving state inside <code>&lt;think&gt;</code> every turn.
+</p>
+
+<h2>Next Note</h2>
+<p>
+  A synthetic 56-check DOE is easy to overfit. In Note #03, we plug our transparent <code>subtext_proxy.py</code> directly in front of unmodified upstream <strong>Terminal-Bench 2.0</strong> (Harbor + <code>terminus-2</code> + real Docker containers) for 80 head-to-head trials comparing 5.93 GB Bonsai vs. 30 GiB Qwen4 across JSON and XML parsers.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>

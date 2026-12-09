@@ -4,7 +4,13 @@
     <title>Local AI Lab</title>
     <link>https://ianbruton.github.io/local-ai-lab/</link>
     <description>Empirical local LLM systems, benchmarks, and reproducible field notes.</description>
-    <lastBuildDate>Tue, 08 Dec 2026 13:02:30 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 11:00:34 +0000</lastBuildDate>
+    <item>
+      <title>The ~105-Word Working-Memory Sweet Spot (and Sudden Width Cliff at ~140 Words)</title>
+      <link>https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/</link>
+      <guid>https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/</guid>
+      <description>58-run Design of Experiments across 2 models and 6 thinking budgets: unconstrained Bonsai Control degrades from 49/56 to 42/56 as thinking budget rises, while a ~105-word stripped &lt;subtext&gt; register hits 53/56 (+19.6pp at B=4096) before collapsing past ~140 words.</description>
+    </item>
     <item>
       <title>Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090</title>
       <link>https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/</link>
