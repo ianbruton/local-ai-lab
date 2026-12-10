@@ -4,7 +4,13 @@
     <title>Local AI Lab</title>
     <link>https://ianbruton.github.io/local-ai-lab/</link>
     <description>Empirical local LLM systems, benchmarks, and reproducible field notes.</description>
-    <lastBuildDate>Wed, 09 Dec 2026 11:00:34 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 11:00:32 +0000</lastBuildDate>
+    <item>
+      <title>5.93 GB Ternary Bonsai vs. 30 GiB Qwen4 on Terminal-Bench 2.0 (80 Docker Trials)</title>
+      <link>https://ianbruton.github.io/local-ai-lab/day-03-bonsai-vs-qwen4-tb2/</link>
+      <guid>https://ianbruton.github.io/local-ai-lab/day-03-bonsai-vs-qwen4-tb2/</guid>
+      <description>80 real Docker trials on unmodified Terminal-Bench 2.0 (head2head10) comparing 5.93 GB Ternary Bonsai 2.5 vs. 30 GiB Qwen4-35B-A3B across JSON and XML parsers, including a forensic failure autopsy of configure-git-webserver.</description>
+    </item>
     <item>
       <title>The ~105-Word Working-Memory Sweet Spot (and Sudden Width Cliff at ~140 Words)</title>
       <link>https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/</link>

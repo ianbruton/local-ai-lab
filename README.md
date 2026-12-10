@@ -4,6 +4,7 @@ Read the formatted HTML field notes and charts here: **[https://ianbruton.github
 
 ## Published Field Notes
 
+- **Note #03 (2026-12-10):** [5.93 GB Ternary Bonsai vs. 30 GiB Qwen4 on Terminal-Bench 2.0 (80 Docker Trials)](https://ianbruton.github.io/local-ai-lab/day-03-bonsai-vs-qwen4-tb2/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext)
 - **Note #02 (2026-12-09):** [The ~105-Word Working-Memory Sweet Spot (and Sudden Width Cliff at ~140 Words)](https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext)
 - **Note #01 (2026-12-08):** [Running Qwen4-35B-A3B at 171.7 tok/s on a Single 24 GB RTX 3090](https://ianbruton.github.io/local-ai-lab/day-01-qwen4-local-setup/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup)
 

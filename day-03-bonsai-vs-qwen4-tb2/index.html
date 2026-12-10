@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5.93 GB Ternary Bonsai vs. 30 GiB Qwen4 on Terminal-Bench 2.0 (80 Docker Trials) | Local AI Lab</title>
+  <meta name="description" content="80 real Docker trials on unmodified Terminal-Bench 2.0 (head2head10) comparing 5.93 GB Ternary Bonsai 2.5 vs. 30 GiB Qwen4-35B-A3B across JSON and XML parsers, including a forensic failure autopsy of configure-git-webserver.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-03-bonsai-vs-qwen4-tb2/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="5.93 GB Ternary Bonsai vs. 30 GiB Qwen4 on Terminal-Bench 2.0 (80 Docker Trials) | Local AI Lab">
+  <meta property="og:description" content="80 real Docker trials on unmodified Terminal-Bench 2.0 (head2head10) comparing 5.93 GB Ternary Bonsai 2.5 vs. 30 GiB Qwen4-35B-A3B across JSON and XML parsers, including a forensic failure autopsy of configure-git-webserver.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-03-bonsai-vs-qwen4-tb2/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-03-bonsai-vs-qwen4-tb2/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="5.93 GB Ternary Bonsai vs. 30 GiB Qwen4 on Terminal-Bench 2.0 (80 Docker Trials) | Local AI Lab">
+  <meta name="twitter:description" content="80 real Docker trials on unmodified Terminal-Bench 2.0 (head2head10) comparing 5.93 GB Ternary Bonsai 2.5 vs. 30 GiB Qwen4-35B-A3B across JSON and XML parsers, including a forensic failure autopsy of configure-git-webserver.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-03-bonsai-vs-qwen4-tb2/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">Live H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #03</span>
+        <span>2026-12-10</span>
+        <span class="tag">Terminal-Bench 2.0</span><span class="tag">Quantization</span><span class="tag">Bonsai 2.5</span><span class="tag">Qwen4</span><span class="tag">Agents</span>
+      </div>
+      <h1>5.93 GB Ternary Bonsai vs. 30 GiB Qwen4 on Terminal-Bench 2.0 (80 Docker Trials)</h1>
+      <p class="lead">Unmodified upstream Harbor + terminus-2 across JSON and XML parsers: Bonsai ties Qwen4 6/6 on Medium tasks, flips 5/10 to 7/10 with &lt;subtext&gt; XML (-34% tokens), and exposes a surprising Qwen4 parser quirk.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val green">6 / 6</div><div class="kpi-lbl">5.93 GB Bonsai ties Qwen4 on Medium</div></div><div class="kpi"><div class="kpi-val accent">+20 pp</div><div class="kpi-lbl">Bonsai XML &lt;subtext&gt; (5/10 -&gt; 7/10)</div></div><div class="kpi"><div class="kpi-val amber">-34.0%</div><div class="kpi-lbl">Bonsai XML tokens (-28.2% wall)</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>Moving From Synthetic DOE to Real Docker Containers</h2>
+<p>
+  In Note #02, our ~105-word <code>&lt;subtext&gt;</code> register hit 53/56 across three regimes on a controlled multi-turn benchmark. To test whether it survives real agent friction, we placed our transparent OpenAI proxy (<code>subtext_proxy.py</code>) directly in front of unmodified upstream <strong>Terminal-Bench 2.0</strong> (<code>harbor 0.28.0</code> + <code>terminus-2</code> + Docker) and ran <strong>80 matched trials</strong> across a 2 x 2 x 2 matrix: <strong>2 local models</strong> (5.93 GB Ternary Bonsai 2.5 vs. 30 GiB Qwen4-35B-A3B) x <strong>2 parsers</strong> (<code>json</code> vs. <code>xml</code>) x <strong>2 arms</strong> (<code>control</code> vs. <code>&lt;subtext&gt;</code>) on a 10-task slice (2 Easy, 6 Medium, 2 Hard).
+</p>
+
+<figure class="figure">
+  <img src="charts/terminal_bench_h2h.svg" alt="Head-to-head Terminal-Bench 2.0 comparison of 5.93 GB Bonsai vs 30 GiB Qwen4">
+  <figcaption>
+    <strong>Figure 1.</strong> JSON head-to-head (40 Docker trials) across Easy, Medium, and Hard slices. Full 80-trial JSON + XML matrix appears in Table 1 below.
+  </figcaption>
+</figure>
+
+<h2>The Complete 80-Trial 2 x 2 x 2 Matrix</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Parser</th>
+        <th>Arm</th>
+        <th class="num">Pass Rate</th>
+        <th class="num">Turns</th>
+        <th class="num">Comp Tokens</th>
+        <th class="num">Wall</th>
+        <th class="num"><code>&lt;subtext&gt;</code> Compliance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>5.93 GB Bonsai 2.5</strong> (<code>B=2048</code>)</td>
+        <td><code>json</code></td>
+        <td>Control</td>
+        <td class="num">7 / 10 (70%)</td>
+        <td class="num">110</td>
+        <td class="num">196,223</td>
+        <td class="num">2,095s</td>
+        <td class="num">0.0%</td>
+      </tr>
+      <tr>
+        <td><strong>5.93 GB Bonsai 2.5</strong> (<code>B=2048</code>)</td>
+        <td><code>json</code></td>
+        <td>Subtext</td>
+        <td class="num">7 / 10 (70%)</td>
+        <td class="num">103</td>
+        <td class="num"><strong>164,863 (-16.0%)</strong></td>
+        <td class="num"><strong>1,869s (-10.8%)</strong></td>
+        <td class="num">29.1% (30/103)</td>
+      </tr>
+      <tr>
+        <td><strong>5.93 GB Bonsai 2.5</strong> (<code>B=2048</code>)</td>
+        <td><code>xml</code></td>
+        <td>Control</td>
+        <td class="num">5 / 10 (50%)</td>
+        <td class="num">235</td>
+        <td class="num">332,082</td>
+        <td class="num">3,143s</td>
+        <td class="num">0.0%</td>
+      </tr>
+      <tr>
+        <td><strong>5.93 GB Bonsai 2.5</strong> (<code>B=2048</code>)</td>
+        <td><code>xml</code></td>
+        <td>Subtext</td>
+        <td class="num"><strong>7 / 10 (+20pp)</strong></td>
+        <td class="num">136</td>
+        <td class="num"><strong>219,204 (-34.0%)</strong></td>
+        <td class="num"><strong>2,256s (-28.2%)</strong></td>
+        <td class="num"><strong>38.2% (52/136)</strong></td>
+      </tr>
+      <tr>
+        <td><strong>30 GiB Qwen4-35B-A3B</strong> (<code>low</code>)</td>
+        <td><code>json</code></td>
+        <td>Control</td>
+        <td class="num"><strong>10 / 10 (100%)</strong></td>
+        <td class="num">99</td>
+        <td class="num">173,650</td>
+        <td class="num">2,484s</td>
+        <td class="num">0.0%</td>
+      </tr>
+      <tr>
+        <td><strong>30 GiB Qwen4-35B-A3B</strong> (<code>low</code>)</td>
+        <td><code>json</code></td>
+        <td>Subtext</td>
+        <td class="num">9 / 10 (90%)</td>
+        <td class="num">77</td>
+        <td class="num"><strong>123,150 (-29.1%)</strong></td>
+        <td class="num"><strong>2,257s (-9.1%)</strong></td>
+        <td class="num">16.9% (13/77)</td>
+      </tr>
+      <tr>
+        <td><strong>30 GiB Qwen4-35B-A3B</strong> (<code>low</code>)</td>
+        <td><code>xml</code></td>
+        <td>Control</td>
+        <td class="num">9 / 10 (90%)</td>
+        <td class="num">138</td>
+        <td class="num"><strong>97,167</strong></td>
+        <td class="num"><strong>1,565s</strong></td>
+        <td class="num">0.0%</td>
+      </tr>
+      <tr>
+        <td><strong>30 GiB Qwen4-35B-A3B</strong> (<code>low</code>)</td>
+        <td><code>xml</code></td>
+        <td>Subtext</td>
+        <td class="num"><strong>10 / 10 (+10pp)</strong></td>
+        <td class="num">92</td>
+        <td class="num">202,664*</td>
+        <td class="num">2,338s*</td>
+        <td class="num"><strong>0.0% (0/92)*</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Three Real-World Findings You Only See in Live Trajectories</h2>
+
+<h3>1. A 5.93 GB Ternary Model Tied 30 GiB Qwen4 6/6 on Medium Linux Tasks</h3>
+<p>
+  On the 6 Medium tasks (git recovery, LaTeX overfull hbox, regex log forensics, SQLite binary truncation, OpenSSL certs, nginx logging), <strong>5.93 GB Bonsai 2.5</strong> matched <strong>30 GiB Qwen4-35B-A3B 6/6 (100%)</strong> under JSON and actually used fewer tokens (89.8K vs. 97.8K) and less wall time (911s vs. 1,032s) on Control. (Qwen4 ran at <code>effort=low</code> and already hit the 10/10 ceiling on JSON Control and XML Subtext, leaving no headroom for <code>effort=high</code> on this 10-task slice.) Because Bonsai takes only 5.93 GB, a single 24 GB RTX 3090 can serve <strong>4 parallel Bonsai workers</strong> for routine CLI work while routing only Hard tasks to Qwen4 (where Qwen4 went 2/2 vs. Bonsai 0/2 on this slice).
+</p>
+
+<h3>2. On Bonsai XML, <code>&lt;subtext&gt;</code> Flipped Two Tasks FAIL to PASS With Zero Regressions</h3>
+<p>
+  Under <code>parser_name=xml</code>, Bonsai complied cleanly with <code>&lt;subtext&gt;</code> (38.2% overall, hitting 100% on 3 tasks), flipping both <code>regex-log</code> (44t FAIL to 3t PASS) and <code>sqlite-db-truncate</code> (42t FAIL to 9t PASS) while slashing tokens by <strong>-34.0%</strong> and wall time by <strong>-28.2%</strong>. Across all 20 matched Bonsai pairs (JSON + XML), <code>&lt;subtext&gt;</code> caused <strong>zero regressions</strong>.
+</p>
+
+<h3>3. Honest Scientific Catch: Qwen4 Emitted 0/92 <code>&lt;subtext&gt;</code> Tags Under XML</h3>
+<div class="callout warn">
+  <strong>Always inspect compliance logs before claiming a win!</strong> Qwen4 XML Subtext went <strong>10/10 (+10pp)</strong> and beat Control in tokens on 8 of 10 tasks (-13.9% excluding one 128K runaway reasoning loop on <code>sqlite-db-truncate</code> that still passed). Yet inspecting the proxy telemetry showed Qwen4 emitted <strong>0/92 actual <code>&lt;subtext&gt;</code> blocks</strong>: it treated <code>&lt;/response&gt;</code> as a hard stop. That means Qwen4's XML lift came purely from the system-prompt framing, not stripped working-memory blocks!
+</div>
+
+<h2>Forensic Autopsy: Why Did Bonsai Fail <code>configure-git-webserver</code>?</h2>
+<p>
+  Inspecting Bonsai's failed trajectory on <code>configure-git-webserver</code> revealed something far more interesting than "small model lacks skill." Bonsai built the entire SSH server, bare <code>/git/server</code> repository, <code>post-receive</code> hook, and port-8080 HTTP server, and verified it end-to-end as <code>user</code>. It failed ONLY because the task prompt casually wrote <code>user@server</code>, so Bonsai ran <code>chown user:user</code>, locking out the automated grader's newly created <code>git@localhost</code> user (HTTP 404). Qwen4 guessed shared/world-writable permissions and passed.
+</p>
+
+<h2>Next Note</h2>
+<p>
+  That failure raised an obvious question: how many "model failures" on popular benchmarks are actually sloppy, ambiguous English prompts? In Note #04, we translate all 164 <code>HumanEval+</code> docstrings into strict <strong>ASD-STE100 (Simplified Technical English)</strong>, run a full 164/164 controlled 2x2 regression check, and catch <strong>two oracle bugs inside EvalPlus itself</strong>.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>
