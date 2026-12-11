@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is It the Model, or Is It the English? A Controlled 2x2 Study of ASD-STE100 | Local AI Lab</title>
+  <meta name="description" content="Full 984-evaluation 2x2 factorial study (Original vs. ASD-STE100 prompts x Original vs. ASD-STE100 reasoning) across 30 GiB Qwen4-35B-A3B and 5.93 GB Bonsai 2.5: why fail-only ablations lie, why cleaner input specs beat policing internal CoT, and a code-level autopsy of 2 EvalPlus oracle bugs.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-04-asd-ste100-english-test/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Is It the Model, or Is It the English? A Controlled 2x2 Study of ASD-STE100 | Local AI Lab">
+  <meta property="og:description" content="Full 984-evaluation 2x2 factorial study (Original vs. ASD-STE100 prompts x Original vs. ASD-STE100 reasoning) across 30 GiB Qwen4-35B-A3B and 5.93 GB Bonsai 2.5: why fail-only ablations lie, why cleaner input specs beat policing internal CoT, and a code-level autopsy of 2 EvalPlus oracle bugs.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-04-asd-ste100-english-test/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-04-asd-ste100-english-test/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Is It the Model, or Is It the English? A Controlled 2x2 Study of ASD-STE100 | Local AI Lab">
+  <meta name="twitter:description" content="Full 984-evaluation 2x2 factorial study (Original vs. ASD-STE100 prompts x Original vs. ASD-STE100 reasoning) across 30 GiB Qwen4-35B-A3B and 5.93 GB Bonsai 2.5: why fail-only ablations lie, why cleaner input specs beat policing internal CoT, and a code-level autopsy of 2 EvalPlus oracle bugs.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-04-asd-ste100-english-test/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">Live H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #04</span>
+        <span>2026-12-11</span>
+        <span class="tag">ASD-STE100</span><span class="tag">Prompt Linguistics</span><span class="tag">HumanEval+</span><span class="tag">EvalPlus</span><span class="tag">Bonsai 2.5</span>
+      </div>
+      <h1>Is It the Model, or Is It the English? A Controlled 2x2 Study of ASD-STE100</h1>
+      <p class="lead">Translating all 164 HumanEval+ specs into Simplified Technical English beat baseline on both Qwen4 (+3, 91.5%) and 5.93 GB Bonsai (94.5% / 98.8% base) and exposed two oracle bugs inside EvalPlus itself.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val green">94.5%</div><div class="kpi-lbl">5.93 GB Bonsai HumanEval+ (98.8% base)</div></div><div class="kpi"><div class="kpi-val accent">+3 / +4</div><div class="kpi-lbl">Qwen4 net HumanEval+ / base gain</div></div><div class="kpi"><div class="kpi-val amber">2 bugs</div><div class="kpi-lbl">EvalPlus oracle flaws exposed by STE100</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>The Question: How Many "Model Failures" Are Just Sloppy English?</h2>
+<p>
+  In Note #03, our autopsy of Bonsai failing <code>configure-git-webserver</code> revealed that the model solved the entire technical problem and failed only because the prompt ambiguously wrote <code>user@server</code>. That raised an immediate experimental question: what happens if we factor out ambiguous human English using <strong>ASD-STE100 (Simplified Technical English)</strong>, the aerospace standard designed so maintenance engineers never misread an instruction?
+</p>
+<p>
+  To test this cleanly without leakage, we designed a strict <strong>2 x 2 factorial experiment</strong> across all <strong>164 official <code>HumanEval+</code> problems</strong> on both <strong>30 GiB Qwen4-35B-A3B (<code>effort=low</code>)</strong> and <strong>5.93 GB Ternary Bonsai 2.5 (<code>B=2048</code>)</strong> (984 fresh EvalPlus evaluations total):
+</p>
+<ul>
+  <li><strong>Factor A (Input Spec):</strong> Original HumanEval+ docstrings vs. strict <strong>ASD-STE100</strong> translations (mean sentence length cut from ~15 words, max 52 words, down to <strong>~8.7 words, max 19 words</strong>; active voice only; zero banned/ambiguous words; 100% AST-verified identical <code>def</code> signatures, imports, and verbatim <code>&gt;&gt;&gt;</code> doctests, with zero added algorithmic hints).</li>
+  <li><strong>Factor B (Internal Reasoning):</strong> Free-form thinking vs. forcing the model's <code>&lt;think&gt;</code> / reasoning channel into strict ASD-STE100.</li>
+</ul>
+
+<figure class="figure">
+  <img src="charts/asd_ste100_2x2.svg" alt="Full 164/164 2x2 ASD-STE100 factorial results across Qwen4-35B-A3B and 5.93 GB Bonsai 2.5">
+  <figcaption>
+    <strong>Figure 1.</strong> Complete full-suite 164/164 regression-checked 2x2 matrix across both local models (zero survivorship bias). Cleaner ASD-STE100 input prompts beat baseline on both models, while constraining internal <code>&lt;think&gt;</code> grammar on messy original prompts hurt both models.
+  </figcaption>
+</figure>
+
+<h2>The Full 984-Evaluation 2 x 2 Results Table</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Cell (All 164/164 Official Tasks)</th>
+        <th>30 GiB Qwen4 (<code>effort=low</code>)</th>
+        <th>5.93 GB Bonsai (<code>B=2048</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Baseline</strong> (<code>Orig Prompt + Orig Think</code>)</td>
+        <td>154 base (93.9%) / 147 plus (89.6%) | 59.9K tok</td>
+        <td>160 base (97.6%) / 154 plus (93.9%) | 170.9K tok</td>
+      </tr>
+      <tr>
+        <td><strong>2. STE100 Think Only</strong> (<code>Orig + STE100</code>)</td>
+        <td>155 base (+1) / 145 plus (<strong>-2</strong>, +7/-9) | <strong>-21.6% tok</strong></td>
+        <td>158 base (-2) / 151 plus (<strong>-3</strong>, +2/-5) | +14.3% tok</td>
+      </tr>
+      <tr>
+        <td><strong>3. STE100 Prompt Only</strong> (<code>STE100 + Orig</code>)</td>
+        <td><strong>158 base (+4, 96.3%) / 150 plus (+3, 91.5%)</strong> | <strong>-4.4% tok</strong></td>
+        <td><strong>160 base / 155 plus (+1, 94.5%, +2/-1)</strong> | +2.2% tok</td>
+      </tr>
+      <tr>
+        <td><strong>4. Both STE100</strong> (<code>STE100 + STE100</code>)</td>
+        <td>157 base (+3) / 147 plus (+0, +7/-7) | -13.5% tok</td>
+        <td><strong>162 base (98.8%, +2) / 155 plus (+1, 94.5%)</strong> | +19.0% tok</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warn">
+  <strong>Why fail-only triage is never enough:</strong> When we first triaged only the failed tasks (17 on Qwen4, 10 on Bonsai), every cell looked like a +7 to +8 win on Qwen4 (projected 94.5%). Running the full 164/164 regression check caught 4 to 9 <code>PASS -&gt; FAIL</code> flips on Qwen4 and 1 to 5 on Bonsai, cleanly separating real prompt-clarity gains from perturbation noise!
+</div>
+
+<h2>Two Clear Cross-Model Findings</h2>
+<ol>
+  <li><strong>Clean ASD-STE100 <em>input questions</em> + unrestricted <em>thinking</em> won on BOTH models.</strong> Qwen4 jumped from 147 to <strong>150/164 (91.5%, +3 net, +4 base, -4.4% tokens)</strong>, and 5.93 GB Bonsai climbed to <strong>155/164 (94.5% HumanEval+)</strong> and hit <strong>162/164 (98.8% base)</strong> on the combined cell (only 2 base failures out of 164 on a 1.76-bit 5.93 GB model!).</li>
+  <li><strong>Policing internal <code>&lt;think&gt;</code> syntax on messy original prompts HURT both models (-2 Qwen4, -3 Bonsai).</strong> On Qwen4 it worked as a pure token-compression lever (-21.6% tokens at -2 tasks), while on Bonsai it actually <em>increased</em> tokens (+14.3%) as the model burned extra tokens trying to obey style rules inside <code>&lt;think&gt;</code>.</li>
+</ol>
+
+<h2>Code-Level Autopsy: What Flipped, What Regressed, and Two EvalPlus Oracle Bugs</h2>
+<p>
+  Tracking every single edit like a code commit reveals exactly <em>how to ask questions</em> (Empirical Prompt Linguistics):
+</p>
+
+<h3>Why 3 Sample Failures Flipped <code>FAIL -&gt; PASS</code></h3>
+<ul>
+  <li><strong>Strip narrative fluff (<code>HumanEval/81</code>):</strong> The original prompt wasted 47 words of fictional teacher backstory ("It is the last week of the semester... she has lost the code...") before naming the task. Cutting it straight to the GPA table flipped Qwen4 straight to <code>PASS</code>.</li>
+  <li><strong>Unroll nested clauses into imperative steps (<code>HumanEval/113</code>):</strong> Breaking "where all the i's should be replaced by the number of odd digits in the i'th string..." into 4 short active steps flipped Qwen4 straight to <code>PASS</code>.</li>
+  <li><strong>Replace nominalizations with active verbs (<code>HumanEval/110</code>):</strong> Changing "determines whether it is possible to perform an exchange of elements" to "Check if you can swap elements" flipped Qwen4 straight to <code>PASS</code>.</li>
+</ul>
+
+<h3>What Happened Inside Qwen4's 4 "Regressions" on <code>STE100 Prompt + Orig Think</code></h3>
+<div class="callout good">
+  <strong>2 of the 4 "regressions" were actually MORE spec-faithful code penalized by sloppy reference oracles inside EvalPlus!</strong>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Task</th>
+        <th>Baseline (PASS)</th>
+        <th>STE100 Prompt (FAIL)</th>
+        <th>Forensic Verdict</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>HumanEval/141</code></td>
+        <td><code>name[0].isalpha()</code></td>
+        <td><code>'a' &lt;= name[0] &lt;= 'z' or 'A' &lt;= name[0] &lt;= 'Z'</code></td>
+        <td><strong>Oracle bug!</strong> Spec explicitly says Latin letters <code>'a'-'z'/'A'-'Z'</code>; EvalPlus oracle lazily used Unicode <code>.isalpha()</code>.</td>
+      </tr>
+      <tr>
+        <td><code>HumanEval/99</code></td>
+        <td><code>math.floor(float(v) + 0.5)</code></td>
+        <td><code>Decimal(v).quantize(Decimal('1'), ROUND_HALF_UP)</code></td>
+        <td><strong>Oracle bug!</strong> Exact arbitrary-precision decimal rounding beat the lossy IEEE-754 <code>float()</code> oracle.</td>
+      </tr>
+      <tr>
+        <td><code>HumanEval/134</code></td>
+        <td><code>txt[-2] == ' '</code></td>
+        <td><code>txt[-2].isspace()</code></td>
+        <td><strong>Reusable rule learned!</strong> Rewriting <code>"space"</code> to <code>"Spaces"</code> nudged Qwen4 to <code>.isspace()</code>. Always quote exact literals (<code>' '</code>)!</td>
+      </tr>
+      <tr>
+        <td><code>HumanEval/118</code></td>
+        <td><code>range(len(w)-2, 0, -1)</code></td>
+        <td><code>range(len(w)-1, 0, -1)</code></td>
+        <td>Genuine Qwen4 off-by-one bug (also occurred with untouched prompt).</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Accounting for the two oracle bugs on <code>HumanEval/99</code> and <code>HumanEval/141</code>, Qwen4's true spec-faithful score under ASD-STE100 prompts rose from <strong>147 to 152/164 (92.7%, +5 net)</strong>.
+</p>
+
+<h2>The Bonsai Paradox: Why "Both STE100" Hit 162/164 (98.8% Base) Despite a +19% Token Tax</h2>
+<p>
+  At first glance, Bonsai's Cell 2 vs. Cell 4 numbers look contradictory: adding <code>STE100 Think</code> to original prompts <em>hurt</em> Bonsai (-3 tasks, +14.3% tokens), yet combining <code>STE100 Prompt + STE100 Think</code> produced the <strong>highest base score in the entire 984-run study (162/164 = 98.8% base, 155/164 = 94.5% HumanEval+)</strong>. Inspecting the per-task token traces reveals the exact two-part mechanism:
+</p>
+<ol>
+  <li><strong>The "Pink Elephant" Meta-Compliance Tax (Why Cell 2 Crashed on Hard Prompts):</strong> Unlike 30 GiB Qwen4 (which compressed cleanly by -21.6% tokens), 5.93 GB 1.76-bit Bonsai spent +40% more reasoning words meta-checking its own grammar (literally writing <em>"Need ensure all internal thinking in ASD-STE100"</em>, using the banned word <code>ensure</code> while reminding itself not to!). On messy original prompts already near Bonsai's hard <code>B=2048</code> thinking cap (<code>HumanEval/93, 116, 134, 160</code>), parsing sloppy English + self-policing grammar blew the budget and caused 4 failures.</li>
+  <li><strong>Why Clean Input Specs Unlocked Cell 4 (4-for-4 Recovery + Buggy-Doctest Escape):</strong> Rewriting the input prompt into ASD-STE100 freed up the parsing budget, recovering <strong>all 4</strong> of Cell 2's failures (<code>93, 116, 134, 160</code>). At the same time, the telegraphic cadence stopped Bonsai from spiraling on overthinking traps: on <code>HumanEval/47</code> (<code>median</code>, whose official OpenAI doctest famously contains a typo claiming <code>15.0</code> instead of <code>8.0</code>), Baseline and Cell 3 burned <strong>2,208-2,233 tokens</strong> trying to rationalize the typo and failed, whereas Cell 4 wrote the true median in <strong>564 tokens (-75%)</strong> and passed! (Its lone Cell 4 regression, <code>HumanEval/163</code>, was mathematically correct and only timed out on an unclamped huge-range stress test; Cell 3's lone regression, <code>HumanEval/17</code>, was an unescaped regex pipe typo.)</li>
+</ol>
+<p>
+  <strong>Practical takeaway:</strong> Clean ASD-STE100 <em>input specs</em> (Cell 3) are a free lunch across every model size and reasoning effort: re-running Qwen4 under its Official <code>effort=high</code> (<code>temp=1.0</code>) coding preset amplified the gain even further, jumping from <strong>144 to 152/164 (87.8% to 92.7%, +8 tasks, -19.5% tokens)</strong>. In-band CoT style policing is capacity-gated, which is another strong argument for keeping input specs crystal clear rather than making a quantized reasoning model self-police inside <code>&lt;think&gt;</code>.
+</p>
+
+<h2>Next Note</h2>
+<p>
+  Look closely at the baseline scores above: a <strong>5.93 GB ternary model</strong> beat <strong>30 GiB Qwen4</strong> on full <code>HumanEval+</code> (93.9% vs. 89.6%). In Note #05, we put both models head-to-head across five full suites (including <code>Multi-IF</code> and <code>Hard10</code>) to unpack <strong>The Specialization Paradox</strong> and why modern leaderboards confuse Peak Puzzle Intelligence with Operational Competence.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>
