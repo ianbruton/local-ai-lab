@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="580" viewBox="0 0 880 580">
+  <rect width="880" height="580" rx="14" fill="#ffffff"/>
+  <rect x="0" y="0" width="880" height="6" fill="#059669"/>
+
+  <text x="36" y="46" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="22" font-weight="800" fill="#0f172a">The Specialization Paradox on One RTX 3090 (5.93 GB vs. 30 GiB)</text>
+  <text x="36" y="70" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="14" font-weight="500" fill="#475569">5.93 GB Ternary Bonsai 2.5 (B=2048) vs. 30 GiB Qwen4-35B-A3B (effort=low) across 5 measured suites</text>
+
+  <!-- Legend -->
+  <rect x="36" y="88" width="16" height="16" rx="4" fill="#059669"/>
+  <text x="58" y="101" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">5.93 GB Bonsai 2.5 (1.76-bit ternary, B=2048)</text>
+  <rect x="412" y="88" width="16" height="16" rx="4" fill="#0284c7"/>
+  <text x="434" y="101" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">30 GiB Qwen4-35B-A3B (UD-IQ4_XS, effort=low)</text>
+
+  <!-- Chart container -->
+  <rect x="32" y="118" width="816" height="428" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- X axis: 0%..100% => x=260..760 (5.0 px per %) -->
+  <line x1="260" y1="142" x2="260" y2="508" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="385" y1="142" x2="385" y2="508" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="510" y1="142" x2="510" y2="508" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="635" y1="142" x2="635" y2="508" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="760" y1="142" x2="760" y2="508" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+
+  <text x="260" y="528" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">0%</text>
+  <text x="385" y="528" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">25%</text>
+  <text x="510" y="528" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">50%</text>
+  <text x="635" y="528" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">75%</text>
+  <text x="760" y="528" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#64748b">100%</text>
+
+  <!-- Row 1: HumanEval+ (93.9% vs 89.6%) -->
+  <text x="246" y="170" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="800" fill="#0f172a">HumanEval+ (164/164)</text>
+  <text x="246" y="187" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="600" fill="#059669">Bonsai +4.3pp</text>
+  <rect x="260" y="150" width="469.5" height="22" rx="5" fill="#059669"/>
+  <text x="738" y="166" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="800" fill="#047857">93.9%</text>
+  <rect x="260" y="176" width="448.0" height="22" rx="5" fill="#0284c7"/>
+  <text x="716" y="192" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="700" fill="#0369a1">89.6%</text>
+
+  <!-- Row 2: Multi-IF (51.6% vs 38.8%) -->
+  <text x="246" y="242" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="800" fill="#0f172a">Multi-IF En (200x3t)</text>
+  <text x="246" y="259" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="600" fill="#059669">Bonsai +12.8pp</text>
+  <rect x="260" y="222" width="258.0" height="22" rx="5" fill="#059669"/>
+  <text x="526" y="238" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="800" fill="#047857">51.6% (all 3 turns)</text>
+  <rect x="260" y="248" width="194.0" height="22" rx="5" fill="#0284c7"/>
+  <text x="462" y="264" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="700" fill="#0369a1">38.8%</text>
+
+  <!-- Row 3: TB2 Medium (100% vs 100%) -->
+  <text x="246" y="314" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="800" fill="#0f172a">TB2 Medium (6 tasks)</text>
+  <text x="246" y="331" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="600" fill="#64748b">Tie (Bonsai faster)</text>
+  <rect x="260" y="294" width="500.0" height="22" rx="5" fill="#059669"/>
+  <text x="768" y="310" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="800" fill="#047857">100%</text>
+  <rect x="260" y="320" width="500.0" height="22" rx="5" fill="#0284c7"/>
+  <text x="768" y="336" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="700" fill="#0369a1">100%</text>
+
+  <!-- Row 4: TB2 head2head10 (70% vs 100%) -->
+  <text x="246" y="386" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="800" fill="#0f172a">TB2 head2head10</text>
+  <text x="246" y="403" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="600" fill="#0284c7">Qwen4 +30pp</text>
+  <rect x="260" y="366" width="350.0" height="22" rx="5" fill="#059669"/>
+  <text x="618" y="382" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="800" fill="#047857">70% (7/10)</text>
+  <rect x="260" y="392" width="500.0" height="22" rx="5" fill="#0284c7"/>
+  <text x="768" y="408" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="800" fill="#0369a1">100%</text>
+
+  <!-- Row 5: TB2 hard10 (20% vs 30%) -->
+  <text x="246" y="458" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="800" fill="#0f172a">TB2 hard10 (10 Hard)</text>
+  <text x="246" y="475" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="600" fill="#0284c7">Qwen4 +10pp</text>
+  <rect x="260" y="438" width="100.0" height="22" rx="5" fill="#059669"/>
+  <text x="368" y="454" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="800" fill="#047857">20% (2/10)</text>
+  <rect x="260" y="464" width="150.0" height="22" rx="5" fill="#0284c7"/>
+  <text x="418" y="480" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="800" fill="#0369a1">30% (3/10)</text>
+</svg>

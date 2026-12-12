@@ -4,7 +4,13 @@
     <title>Local AI Lab</title>
     <link>https://ianbruton.github.io/local-ai-lab/</link>
     <description>Empirical local LLM systems, benchmarks, and reproducible field notes.</description>
-    <lastBuildDate>Fri, 11 Dec 2026 11:00:36 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 11:00:34 +0000</lastBuildDate>
+    <item>
+      <title>The Specialization Paradox (and Why Leaderboards Measure Puzzles Instead of Competence)</title>
+      <link>https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/</link>
+      <guid>https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/</guid>
+      <description>Head-to-head across HumanEval+ (164/164), facebook/Multi-IF (200x3t), Terminal-Bench 2.0 Medium, and 10 brand-new Hard tasks: why Peak Puzzle Intelligence and Operational Competence are orthogonal axes, and why a 2-model local router beats any single model.</description>
+    </item>
     <item>
       <title>Is It the Model, or Is It the English? A Controlled 2x2 Study of ASD-STE100</title>
       <link>https://ianbruton.github.io/local-ai-lab/day-04-asd-ste100-english-test/</link>

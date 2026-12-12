@@ -4,6 +4,7 @@ Read the formatted HTML field notes and charts here: **[https://ianbruton.github
 
 ## Published Field Notes
 
+- **Note #05 (2026-12-12):** [The Specialization Paradox (and Why Leaderboards Measure Puzzles Instead of Competence)](https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup)
 - **Note #04 (2026-12-11):** [Is It the Model, or Is It the English? A Controlled 2x2 Study of ASD-STE100](https://ianbruton.github.io/local-ai-lab/day-04-asd-ste100-english-test/) | [Code & Configs](https://github.com/ianbruton/local-ai-lab)
 - **Note #03 (2026-12-10):** [5.93 GB Ternary Bonsai vs. 30 GiB Qwen4 on Terminal-Bench 2.0 (80 Docker Trials)](https://ianbruton.github.io/local-ai-lab/day-03-bonsai-vs-qwen4-tb2/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext)
 - **Note #02 (2026-12-09):** [The ~105-Word Working-Memory Sweet Spot (and Sudden Width Cliff at ~140 Words)](https://ianbruton.github.io/local-ai-lab/day-02-subtext-width-cliff/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext)

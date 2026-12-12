@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Specialization Paradox (and Why Leaderboards Measure Puzzles Instead of Competence) | Local AI Lab</title>
+  <meta name="description" content="Head-to-head across HumanEval+ (164/164), facebook/Multi-IF (200x3t), Terminal-Bench 2.0 Medium, and 10 brand-new Hard tasks: why Peak Puzzle Intelligence and Operational Competence are orthogonal axes, and why a 2-model local router beats any single model.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Specialization Paradox (and Why Leaderboards Measure Puzzles Instead of Competence) | Local AI Lab">
+  <meta property="og:description" content="Head-to-head across HumanEval+ (164/164), facebook/Multi-IF (200x3t), Terminal-Bench 2.0 Medium, and 10 brand-new Hard tasks: why Peak Puzzle Intelligence and Operational Competence are orthogonal axes, and why a 2-model local router beats any single model.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Specialization Paradox (and Why Leaderboards Measure Puzzles Instead of Competence) | Local AI Lab">
+  <meta name="twitter:description" content="Head-to-head across HumanEval+ (164/164), facebook/Multi-IF (200x3t), Terminal-Bench 2.0 Medium, and 10 brand-new Hard tasks: why Peak Puzzle Intelligence and Operational Competence are orthogonal axes, and why a 2-model local router beats any single model.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">Live H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #05</span>
+        <span>2026-12-12</span>
+        <span class="tag">Benchmarks</span><span class="tag">Operational Competence</span><span class="tag">Bonsai 2.5</span><span class="tag">Qwen4</span><span class="tag">Routing</span>
+      </div>
+      <h1>The Specialization Paradox (and Why Leaderboards Measure Puzzles Instead of Competence)</h1>
+      <p class="lead">A 5.93 GB ternary model beat 30 GiB Qwen4 by +4.3pp on HumanEval+ and +12.8pp on Multi-IF, tied 6/6 on Medium Docker tasks, and only lost on Hard CLI work. What that exposes about AI benchmarking.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val green">+12.8 pp</div><div class="kpi-lbl">5.93 GB Bonsai over Qwen4 on Multi-IF</div></div><div class="kpi"><div class="kpi-val accent">93.9%</div><div class="kpi-lbl">5.93 GB Bonsai on full HumanEval+</div></div><div class="kpi"><div class="kpi-val amber">10 / 10</div><div class="kpi-lbl">30 GiB Qwen4 on TB2 head2head10</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>A Surprise Inversion Across Four Full Benchmarks</h2>
+<p>
+  If you assume bigger weights win everywhere, running four full benchmarks head-to-head on a single RTX 3090 breaks that assumption quickly. We compared <strong>5.93 GB Ternary Bonsai 2.5</strong> (1.76-bit Qwen 3.8 27B, thinking budget <code>B=2048</code>) against <strong>30 GiB Qwen4-35B-A3B</strong> (<code>UD-IQ4_XS</code>, <code>effort=low</code>) across single-function Python (<code>HumanEval+</code>, 164/164), strict 3-turn instruction following (<code>facebook/Multi-IF</code> English, 200x3t = 1,200 turns/model), everyday Medium Linux/Docker tasks, and 10 brand-new Hard engineering puzzles (<code>Terminal-Bench 2.0 hard10</code>).
+</p>
+
+<figure class="figure">
+  <img src="charts/specialization_paradox.svg" alt="Four-benchmark head-to-head showing Bonsai winning HumanEval+ and Multi-IF while Qwen4 wins Hard Terminal-Bench">
+  <figcaption>
+    <strong>Figure 1.</strong> Complete specialization profile on a single 24 GB RTX 3090. Note the fair compute caveat: Bonsai's <code>B=2048</code> spent 1.5x to 2.9x more thinking tokens than Qwen4's fast <code>effort=low</code> on HumanEval+ and Multi-IF.
+  </figcaption>
+</figure>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Benchmark (Full Local Reproduction)</th>
+        <th class="num">5.93 GB Bonsai (<code>B=2048</code>)</th>
+        <th class="num">30 GiB Qwen4 (<code>effort=low</code>)</th>
+        <th>Winner &amp; Speed Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>HumanEval+</strong> (164/164, 80x extra tests)</td>
+        <td class="num"><strong>93.9%</strong> (97.6% base)</td>
+        <td class="num">89.6% (93.9% base)</td>
+        <td><strong>Bonsai (+4.3pp)</strong>; Qwen4 3.3x faster (5.7m vs 19.1m)</td>
+      </tr>
+      <tr>
+        <td><strong>facebook/Multi-IF En</strong> (200x3t, all-3 strict)</td>
+        <td class="num"><strong>51.6%</strong> (T3: 55.9%)</td>
+        <td class="num">38.8% (T3: 45.7%)</td>
+        <td><strong>Bonsai (+12.8pp)</strong>; Qwen4 1.5x faster</td>
+      </tr>
+      <tr>
+        <td><strong>Terminal-Bench 2.0 Medium</strong> (6 Docker tasks)</td>
+        <td class="num"><strong>6 / 6 (100%)</strong></td>
+        <td class="num"><strong>6 / 6 (100%)</strong></td>
+        <td><strong>Tie</strong>; Bonsai faster on Control (911s vs 1,032s)</td>
+      </tr>
+      <tr>
+        <td><strong>Terminal-Bench 2.0 <code>head2head10</code></strong> (2E/6M/2H)</td>
+        <td class="num">7 / 10 (70%)</td>
+        <td class="num"><strong>10 / 10 (100%)</strong></td>
+        <td><strong>Qwen4 (+30pp)</strong>; won both Hard tasks</td>
+      </tr>
+      <tr>
+        <td><strong>Terminal-Bench 2.0 <code>hard10</code></strong> (10 new Hard)</td>
+        <td class="num">2 / 10 (20%)</td>
+        <td class="num"><strong>3 / 10 (30%)</strong></td>
+        <td><strong>Qwen4 (+10pp)</strong>; both hit Olympiad puzzle ceiling</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  Both local models beat <code>o1-preview</code> (89.0%) and <code>GPT-4o</code> (87.2%) on full 164/164 <code>HumanEval+</code> (with the honest 2026 caveat that HumanEval+ is saturated for newer cloud flagships). Yet on 10 brutal marathon Hard tasks (MIPS interpreter, path tracer, GPT-2 codegolf, custom compressor, ReLU model extraction), both models dropped to 20-30%, right where you expect local 24 GB models to sit relative to frontier cloud agents (48-65% on full 89-task Terminus-2).
+</p>
+
+<h2>The Real Gap in AI Benchmarking: The Riddle-to-Runbook Spectrum</h2>
+<p>
+  That split exposes a much deeper problem than model sizing. Most public leaderboards sit at the extreme <strong>Riddle</strong> end of a <strong>Riddle-to-Runbook</strong> spectrum: they optimize for <strong>Peak Puzzle Intelligence</strong> ("can this model invent a clever trick on a competition riddle?") because "Model X beats Model Y by 2% on Olympiad Bench" makes a great headline.
+</p>
+<p>
+  Almost nobody measures the <strong>Runbook</strong> end that actually determines whether an AI agent is useful in production: <em>"Given a clear operational spec, to what horizon can this model execute accurately without human babysitting?"</em> Changing the paradigm from "let the latest model have a crack and see what it comes up with" to a quantifiable competency matrix is something we will build directly in the final week of this series.
+</p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Dimension</th>
+        <th>Peak Puzzle Intelligence (Leaderboards)</th>
+        <th>Operational Competence (Real Workflows)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Core Question</strong></td>
+        <td>Can it solve a tricky riddle or codegolf puzzle?</td>
+        <td>Given a clear spec, how many steps can it execute with zero unforced errors?</td>
+      </tr>
+      <tr>
+        <td><strong>Primary Failure Mode</strong></td>
+        <td>Missing an esoteric trick or domain theorem</td>
+        <td>Constraint drift, silent assumptions, retry loops, runaway thinking</td>
+      </tr>
+      <tr>
+        <td><strong>Right Metric</strong></td>
+        <td><code>pass@1</code> on 10%-pass puzzles</td>
+        <td><strong>Unassisted Horizon (<code>H_95</code>)</strong> and <strong><code>pass^k</code> consistency</strong> (5/5 identical runs)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout good">
+  <strong>Why a 2-model local router beats any single checkpoint:</strong> If you picked models solely off a Hard-Puzzle leaderboard, you would throw away the 5.93 GB ternary model that fits <strong>4x parallel on one RTX 3090</strong>, matches 30 GiB Qwen4 6/6 on Medium Docker work, and beats it by <strong>+12.8pp</strong> on strict multi-turn instruction following! (Note: here Qwen4 ran at <code>effort=low</code>; in Note #10 we re-test both under strict Official Model-Card <code>effort=high</code> / <code>effort=medium</code> sampling, where the Multi-IF split actually widens further.) Route clear, bounded operational tasks to a 4-slot Bonsai pool, and escalate only genuinely Hard multi-step investigations to Qwen4.
+</div>
+
+<h2>Next Note</h2>
+<p>
+  Now that we know how to route work cleanly on a single 24 GB GPU, how do we keep fast 49K FP16 sessions running for hours without compaction thrashing? In Note #06, we open up the code behind <strong><code>samesum</code></strong> (93.4% KV cache reuse), the full 3-layer memory stack, and the recurrent-state gotcha for hybrid models like Bonsai 2.5.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>
