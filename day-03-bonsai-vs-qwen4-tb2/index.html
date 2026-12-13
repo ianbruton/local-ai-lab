@@ -47,6 +47,9 @@
       <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
     </section>
     <article class="article">
+<div class="callout" style="margin-top: 0;">
+  <strong>Preprint Update:</strong> All 80 Terminal-Bench 2.0 Docker trials reported here match <a href="https://zenodo.org/records/25129569" target="_blank" rel="noopener">Paper #2: Read the Model Card (v1.1)</a> (DOI: <code>10.5281/zenodo.25129569</code>). For the follow-on specification-clarity and operational-competence study motivated by the <code>configure-git-webserver</code> autopsy below, see <a href="https://zenodo.org/records/25120610" target="_blank" rel="noopener">Paper #3: From Riddles to Runbooks (v1.0)</a> (DOI: <code>10.5281/zenodo.25120610</code>).
+</div>
 <h2>Moving From Synthetic DOE to Real Docker Containers</h2>
 <p>
   In Note #02, our ~105-word <code>&lt;subtext&gt;</code> register hit 53/56 across three regimes on a controlled multi-turn benchmark. To test whether it survives real agent friction, we placed our transparent OpenAI proxy (<code>subtext_proxy.py</code>) directly in front of unmodified upstream <strong>Terminal-Bench 2.0</strong> (<code>harbor 0.28.0</code> + <code>terminus-2</code> + Docker) and ran <strong>80 matched trials</strong> across a 2 x 2 x 2 matrix: <strong>2 local models</strong> (5.93 GB Ternary Bonsai 2.5 vs. 30 GiB Qwen4-35B-A3B) x <strong>2 parsers</strong> (<code>json</code> vs. <code>xml</code>) x <strong>2 arms</strong> (<code>control</code> vs. <code>&lt;subtext&gt;</code>) on a 10-task slice (2 Easy, 6 Medium, 2 Hard).

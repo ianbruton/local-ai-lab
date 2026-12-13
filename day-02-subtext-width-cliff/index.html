@@ -47,6 +47,9 @@
       <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
     </section>
     <article class="article">
+<div class="callout" style="margin-top: 0;">
+  <strong>Preprint Update:</strong> The full 6-profile Official Model-Card <code>&lt;subtext&gt;</code> DOE is published in <a href="https://zenodo.org/records/25129569" target="_blank" rel="noopener">Paper #2: Read the Model Card (v1.1)</a> (DOI: <code>10.5281/zenodo.25129569</code>). Scope clarification: inline <code>&lt;subtext&gt;</code> rescued standard thinking modes (<code>bonsai-medium</code>: 41 -&gt; 53/56, <code>qwen4-low</code>: 41 -&gt; 52/56, <code>qwen4-high</code>: 41 -&gt; 48/56), while degrading tightly capped <code>bonsai-b2048-official</code> (53 -&gt; 35/56), <code>bonsai-xhigh-16k-official</code> (36 -&gt; 27/56), and non-thinking <code>qwen4-none</code> (51 -&gt; 26/56).
+</div>
 <h2>The Problem: Long-Horizon State Drift Under Compaction</h2>
 <p>
   In Note #01, we showed how same-conversation compaction (<code>samesum</code>) preserves 93.4% of the KV cache on a 24 GB GPU. That solves <em>prefill latency</em>, not <em>state drift</em>. Across 15 to 30 turns with late requirement overrides and context resets, models still silently drop early invariants or mix obsolete assumptions back into active plans.
@@ -202,7 +205,7 @@
   </table>
 </div>
 <p>
-  <strong>The full picture across all Qwen4 modes:</strong> Raising Qwen4 from <code>effort=none</code> (<code>51/56</code>) to unconstrained <code>effort=low</code> or <code>effort=high</code> dropped control to <code>41/56</code> (confirming the over-thinking penalty on Qwen4 too!). Adding <code>&lt;subtext&gt;</code> rescued BOTH thinking modes (<code>+11</code> on <code>low</code> with <code>-51.8%</code> tokens; <code>+7</code> on <code>high</code> with <code>-59% to -62%</code> tokens), while hurting non-thinking <code>effort=none</code> (<code>51 -> 26/56</code>). Use inline <code>&lt;subtext&gt;</code> when thinking is enabled, not when thinking is off.
+  <strong>The full picture across all Qwen4 modes:</strong> Raising Qwen4 from <code>effort=none</code> (<code>51/56</code>) to unconstrained <code>effort=low</code> or <code>effort=high</code> dropped control to <code>41/56</code> (confirming the over-thinking penalty on Qwen4 too!). Adding <code>&lt;subtext&gt;</code> rescued BOTH thinking modes (<code>+11</code> on <code>low</code> with <code>-51.8%</code> tokens; <code>+7</code> on <code>high</code> with <code>-59% to -62%</code> tokens), while hurting non-thinking <code>effort=none</code> (<code>51 -&gt; 26/56</code>). Use inline <code>&lt;subtext&gt;</code> on standard thinking modes (<code>bonsai-medium</code>, <code>qwen4-low</code>, <code>qwen4-high</code>), not on non-thinking <code>qwen4-none</code> (<code>51 -&gt; 26/56</code>) or tightly capped / saturated profiles like <code>bonsai-b2048-official</code> (<code>53 -&gt; 35/56</code>) and <code>bonsai-xhigh-16k-official</code> (<code>36 -&gt; 27/56</code>).
 </p>
 
 <h2>Why Does Crossing ~140 Words Break It?</h2>

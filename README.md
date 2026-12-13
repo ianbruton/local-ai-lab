@@ -2,6 +2,13 @@
 
 Read the formatted HTML field notes and charts here: **[https://ianbruton.github.io/local-ai-lab/](https://ianbruton.github.io/local-ai-lab/)** ([RSS](https://ianbruton.github.io/local-ai-lab/feed.xml))
 
+## Published Preprints & Open-Source Code
+
+- **Paper #1 (MoAS v1.3):** [Zenodo Preprint](https://zenodo.org/records/25134824) (DOI: `10.5281/zenodo.25134824`) | [MIT Repo (`moas`)](https://github.com/ianbruton/moas)
+- **Paper #2 (Read the Model Card v1.1):** [Zenodo Preprint](https://zenodo.org/records/25129569) (DOI: `10.5281/zenodo.25129569`)
+- **Paper #3 (From Riddles to Runbooks v1.0):** [Zenodo Preprint](https://zenodo.org/records/25120610) (DOI: `10.5281/zenodo.25120610`) | [MIT Repo (`riddle-to-runbook`)](https://github.com/ianbruton/riddle-to-runbook)
+- **Paper #4 (Verify Locally, Offload Isomorphically v1.1):** [Zenodo Preprint](https://zenodo.org/records/25135583) (DOI: `10.5281/zenodo.25135583`) | [MIT Repo (`isomorphic-offload`)](https://github.com/ianbruton/isomorphic-offload)
+
 ## Published Field Notes
 
 - **Note #05 (2026-12-12):** [The Specialization Paradox (and Why Leaderboards Measure Puzzles Instead of Competence)](https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup)

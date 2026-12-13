@@ -47,6 +47,9 @@
       <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
     </section>
     <article class="article">
+<div class="callout" style="margin-top: 0;">
+  <strong>Preprint Update:</strong> These RTX 3090 measurements are consolidated in <a href="https://zenodo.org/records/25129569" target="_blank" rel="noopener">Paper #2: Read the Model Card (v1.1)</a> (DOI: <code>10.5281/zenodo.25129569</code>). Two clarifications from the preprint audit: (1) the two-shard <code>UD-IQ4_XS</code> GGUF is exactly <strong>29.84 GiB</strong> binary (<strong>19.11 GiB</strong> GPU weights + <strong>10.73 GiB</strong> CPU PLE table; ~32.04 GB decimal), and (2) <code>samesum</code> KV cache reuse is <strong>90.2%-93.3%</strong> per compaction step, while end-to-end KV reuse across full sessions is <strong>49.0%</strong> on the 4-compaction DOE and <strong>8.3%</strong> on a 2-turn agent probe.
+</div>
 <h2>Why Qwen4-35B-A3B Behaves Differently on a 24 GB Card</h2>
 <p>
   Most guides treat a 35B MoE checkpoint like a dense model: dump layers onto the GPU until VRAM runs out, then spill the rest to system RAM. On <strong>Qwen4-35B-A3B</strong> (35B total, 3B active, 40 MoE layers x 256 experts top-8), naive offloading leaves huge speed on the table because of three architectural details: a <strong>20B per-layer token embedding (PLE) table</strong>, an embedded <strong>Multi-Token Prediction (MTP)</strong> speculative head, and extreme <strong>expert routing skew</strong>.
@@ -67,7 +70,7 @@
 <h3>1. Lazy-mmap the 20B PLE Table on CPU</h3>
 <pre><code>-ot per_layer_token_embd=CPU --load-mode mmap --lazy-mode on</code></pre>
 <p>
-  Keeping the per-layer token embedding table off VRAM and lazily memory-mapped avoids crowding the 24 GB framebuffer and avoids eagerly faulting ~32 GB of shards into system RAM. Measured peak host RSS stays at <strong>~7.6 GiB</strong> for full-GPU profiles and <strong>~13.4 GiB</strong> for the 256K MoE-cached profile. Never pass <code>--load-mode none</code> on a 32 GB RAM host.
+  Keeping the per-layer token embedding table off VRAM and lazily memory-mapped avoids crowding the 24 GB framebuffer and avoids eagerly faulting the <strong>29.84 GiB</strong> two-shard GGUF (19.11 GiB GPU + 10.73 GiB CPU PLE; ~32.04 GB decimal) into system RAM. Measured peak host RSS stays at <strong>~7.6 GiB</strong> for full-GPU profiles and <strong>~13.4 GiB</strong> for the 256K MoE-cached profile. Never pass <code>--load-mode none</code> on a 32 GB RAM host.
 </p>
 
 <h3>2. Turn On Embedded MTP-2 Speculative Decoding</h3>
@@ -204,7 +207,7 @@
   Why bother keeping a fast <strong>49K FP16</strong> window if real coding agents blow past 49K tokens? Because naive agent harnesses destroy their own KV cache on compaction: they spin up a separate summarization request with a new system prompt and a flattened transcript, forcing <code>llama-server</code> to re-prefill the entire conversation from scratch.
 </p>
 <div class="callout good">
-  <strong>Measured fix (<code>samesum</code>):</strong> Send the compaction prompt as <em>one more user turn</em> inside the exact same conversation (byte-identical system prompt, history, and tool schemas). On RTX 3090 (<code>24gb-49k-fast</code>), this achieved <strong>93.4% KV cache reuse</strong> across a 15-turn coding session with <strong>0 fallback compactions</strong>.
+  <strong>Measured fix (<code>samesum</code>):</strong> Send the compaction prompt as <em>one more user turn</em> inside the exact same conversation (byte-identical system prompt, history, and tool schemas). On RTX 3090 (<code>24gb-49k-fast</code>), this achieved <strong>90.2%-93.3% per-compaction KV cache reuse</strong> (up to 93.4% in the initial 15-turn coding probe, with <strong>0 fallback compactions</strong>; end-to-end KV reuse across all turns is <strong>49.0%</strong> on the 4-compaction DOE and <strong>8.3%</strong> on a 2-turn agent probe).
 </div>
 <ol>
   <li><strong>Layer 1: Warm KV / Prefix Checkpointing (<code>samesum</code> + <code>--ctx-checkpoints 4 --cache-ram 0</code>).</strong> Keep the opening prefix byte-identical so compaction prefills only the tiny final instruction turn (&lt;1s).</li>
@@ -218,7 +221,7 @@
 git clone https://github.com/ianbruton/qwen4-35b-local-setup.git
 cd qwen4-35b-local-setup
 
-# 2. Download Qwen4-35B-A3B UD-IQ4_XS shards (~32.04 GB on disk)
+# 2. Download Qwen4-35B-A3B UD-IQ4_XS shards (29.84 GiB / ~32.04 GB on disk)
 hf download unsloth/Qwen4-35B-A3B-GGUF \
   --include "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-0000*-of-00002.gguf" \
   --local-dir ./models/qwen4-35b-a3b

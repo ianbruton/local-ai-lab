@@ -47,6 +47,9 @@
       <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
     </section>
     <article class="article">
+<div class="callout" style="margin-top: 0;">
+  <strong>Preprint Update:</strong> The Multi-IF comparison below (<strong>51.6% vs. 38.8%</strong>) was our early asymmetric <code>B=2048</code> vs. <code>effort=low</code> slice; it was later upgraded to symmetric Thinking-ON vs. Thinking-OFF controls in <a href="https://zenodo.org/records/25129569" target="_blank" rel="noopener">Paper #2: Read the Model Card (v1.1)</a> (DOI: <code>10.5281/zenodo.25129569</code>), where official model-card Thinking-ON sampling lifts Multi-IF by <strong>+21.9pp to +25.0pp</strong> over lazy baselines. The Riddle-to-Runbook benchmark introduced below is now published as <a href="https://zenodo.org/records/25120610" target="_blank" rel="noopener">Paper #3: From Riddles to Runbooks (v1.0)</a> (DOI: <code>10.5281/zenodo.25120610</code>) with open-source code at <a href="https://github.com/ianbruton/riddle-to-runbook" target="_blank" rel="noopener">github.com/ianbruton/riddle-to-runbook</a> (MIT).
+</div>
 <h2>A Surprise Inversion Across Four Full Benchmarks</h2>
 <p>
   If you assume bigger weights win everywhere, running four full benchmarks head-to-head on a single RTX 3090 breaks that assumption quickly. We compared <strong>5.93 GB Ternary Bonsai 2.5</strong> (1.76-bit Qwen 3.8 27B, thinking budget <code>B=2048</code>) against <strong>30 GiB Qwen4-35B-A3B</strong> (<code>UD-IQ4_XS</code>, <code>effort=low</code>) across single-function Python (<code>HumanEval+</code>, 164/164), strict 3-turn instruction following (<code>facebook/Multi-IF</code> English, 200x3t = 1,200 turns/model), everyday Medium Linux/Docker tasks, and 10 brand-new Hard engineering puzzles (<code>Terminal-Bench 2.0 hard10</code>).
@@ -146,7 +149,7 @@
 </div>
 
 <div class="callout good">
-  <strong>Why a 2-model local router beats any single checkpoint:</strong> If you picked models solely off a Hard-Puzzle leaderboard, you would throw away the 5.93 GB ternary model that fits <strong>4x parallel on one RTX 3090</strong>, matches 30 GiB Qwen4 6/6 on Medium Docker work, and beats it by <strong>+12.8pp</strong> on strict multi-turn instruction following! (Note: here Qwen4 ran at <code>effort=low</code>; in Note #10 we re-test both under strict Official Model-Card <code>effort=high</code> / <code>effort=medium</code> sampling, where the Multi-IF split actually widens further.) Route clear, bounded operational tasks to a 4-slot Bonsai pool, and escalate only genuinely Hard multi-step investigations to Qwen4.
+  <strong>Why a 2-model local router beats any single checkpoint:</strong> If you picked models solely off a Hard-Puzzle leaderboard, you would throw away the 5.93 GB ternary model that fits <strong>4x parallel on one RTX 3090</strong>, matches 30 GiB Qwen4 6/6 on Medium Docker work, and beats it by <strong>+12.8pp</strong> on strict multi-turn instruction following! (Note: the 51.6% vs. 38.8% Multi-IF numbers above are from the early asymmetric <code>B=2048</code> vs. <code>effort=low</code> slice; in <a href="https://zenodo.org/records/25129569" target="_blank" rel="noopener">Paper #2 v1.1</a> we upgraded this to symmetric Thinking-ON vs. Thinking-OFF controls, showing +21.9pp to +25.0pp gains from official Thinking-ON sampling.) Route clear, bounded operational tasks to a 4-slot Bonsai pool, and escalate only genuinely Hard multi-step investigations to Qwen4.
 </div>
 
 <h2>Next Note</h2>
