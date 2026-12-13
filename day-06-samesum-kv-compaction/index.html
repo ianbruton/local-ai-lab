@@ -28,7 +28,7 @@
       <nav class="nav">
         <a href="../">All Posts</a>
         <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">Live H100 Audit</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">H100 Audit</a>
         <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
       </nav>
     </div>
@@ -99,8 +99,16 @@
 <ol>
   <li><strong>Layer 1: Warm KV / Prefix Checkpointing (<code>samesum</code>).</strong> Preserves 93.4% of KV cache during summaries so 49K FP16 stays instant (&lt;1s compaction prefill).</li>
   <li><strong>Layer 2: Stripped Working-Memory Register (<code>&lt;subtext&gt;</code>, ~105 words).</strong> Carries live <code>INVARIANTS</code>, <code>ACTIVE_STATE</code>, and <code>SUPERSEDED</code> overrides across compaction boundaries without context bloat (Note #02).</li>
-  <li><strong>Layer 3: Lossless Local Pointer Store (Optional SQLite FTS Pattern).</strong> Index every raw turn and tool output once into a local SQLite database, emit compact reference IDs in compacted summaries, and let the agent pull verbatim lines on demand when exact logs or diffs are needed.</li>
+  <li><strong>Layer 3: Lossless Local Pointer Store (<code>ContextQLite</code>, Paper #5).</strong> Index every raw turn and tool output once into a local SQLite FTS5 database, emit compact reference IDs in compacted summaries, and let the agent pull verbatim lines on demand when exact logs or diffs are needed.</li>
 </ol>
+
+<div class="callout good">
+  <strong>Published Preprints Update (Papers #2 &amp; #5):</strong>
+  <ul style="margin:8px 0 0;padding-left:20px;">
+    <li><strong>Paper #2 v1.1 (<code>samesum</code> + working-memory DOE):</strong> <a href="https://zenodo.org/records/25129569" target="_blank" rel="noopener">DOI 10.5281/zenodo.25129569</a>. Reports both single-turn compaction reuse (<code>90.2%-93.3%</code>) and honest end-to-end reuse once compacted summaries replace earlier turns (<code>49.0%</code> over 4 compactions).</li>
+    <li><strong>Paper #5 v1.0 (<code>ContextQLite</code>, Layer 3 pointer store):</strong> <a href="https://zenodo.org/records/25152856" target="_blank" rel="noopener">DOI 10.5281/zenodo.25152856</a>. Evaluates our deterministic SQLite FTS5 verbatim memory store across <code>14</code> profiles and <code>3</code> model families: sub-millisecond retrieval (<code>0.50 ms</code> p95 across <code>11,480</code> chunks) lifted non-thinking Bonsai 2.5 from <code>26/60 (43.3%)</code> to <code>55/60 (91.7%)</code>, while also exposing <strong>Pointer Displacement</strong> on thinking models when passive anchors are injected unconditionally (<code>627/840 -&gt; 522/840</code> pooled).</li>
+  </ul>
+</div>
 
 <details>
   <summary>Ready-to-Use Implementations in GitHub (Pi Extension + Stdlib Python)</summary>
