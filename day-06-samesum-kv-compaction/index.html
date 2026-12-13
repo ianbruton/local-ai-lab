@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Dive: Prefix-Warm KV Compaction (93.4% Reuse) &amp; Hybrid Recurrent-State Gotchas | Local AI Lab</title>
+  <meta name="description" content="Deep dive into same-conversation KV-cache-preserving compaction (samesum): 93.4% KV reuse across 15 turns on RTX 3090, safety fallbacks, hybrid recurrent-state caveats for Bonsai 2.5 / Qwen 3.8, and the 3-layer local agent memory stack.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-06-samesum-kv-compaction/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Deep Dive: Prefix-Warm KV Compaction (93.4% Reuse) &amp; Hybrid Recurrent-State Gotchas | Local AI Lab">
+  <meta property="og:description" content="Deep dive into same-conversation KV-cache-preserving compaction (samesum): 93.4% KV reuse across 15 turns on RTX 3090, safety fallbacks, hybrid recurrent-state caveats for Bonsai 2.5 / Qwen 3.8, and the 3-layer local agent memory stack.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-06-samesum-kv-compaction/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-06-samesum-kv-compaction/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Deep Dive: Prefix-Warm KV Compaction (93.4% Reuse) &amp; Hybrid Recurrent-State Gotchas | Local AI Lab">
+  <meta name="twitter:description" content="Deep dive into same-conversation KV-cache-preserving compaction (samesum): 93.4% KV reuse across 15 turns on RTX 3090, safety fallbacks, hybrid recurrent-state caveats for Bonsai 2.5 / Qwen 3.8, and the 3-layer local agent memory stack.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-06-samesum-kv-compaction/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">Live H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #06</span>
+        <span>2026-12-13</span>
+        <span class="tag">KV Cache</span><span class="tag">llama.cpp</span><span class="tag">Agent Memory</span><span class="tag">samesum</span><span class="tag">Systems</span>
+      </div>
+      <h1>Deep Dive: Prefix-Warm KV Compaction (93.4% Reuse) &amp; Hybrid Recurrent-State Gotchas</h1>
+      <p class="lead">Why naive coding-agent compaction destroys your local llama.cpp KV cache, how sending the summary as one more turn of the same conversation fixes it, and how our 3-layer memory stack fits on 24 GB.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val green">93.4%</div><div class="kpi-lbl">KV cache reuse over 15 agent turns</div></div><div class="kpi"><div class="kpi-val accent">0</div><div class="kpi-lbl">Fallback compactions needed</div></div><div class="kpi"><div class="kpi-val amber">&lt; 1 sec</div><div class="kpi-lbl">Compaction prefill on 49K FP16 KV</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/compaction" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>Why Coding Agents Feel Sluggish Inside a 49K Local Window</h2>
+<p>
+  On a single 24 GB RTX 3090, Qwen4-35B-A3B's fastest configuration is <code>24gb-49k-fast</code> (49K context, <code>f16</code> KV cache, MTP-2: <strong>171.7 tok/s</strong> decode vs. 142.0 at 128K and 74.1 at 256K). The usual reason engineers abandon a fast 49K window for sluggish 128K-256K windows is <strong>compaction thrashing</strong>.
+</p>
+<p>
+  Most open-source agent harnesses compact a conversation by firing a <em>separate</em> summarization request: a brand-new system prompt, no tool schemas, and the entire history flattened into a single giant user message. On <code>llama-server</code>, changing even one byte of the opening system prompt or tool schema invalidates the <strong>entire prefix KV cache</strong>, forcing a slow full-context re-prefill right when you are trying to save time.
+</p>
+
+<figure class="figure">
+  <img src="charts/samesum_3layer_stack.svg" alt="Comparison of naive separate-request compaction versus samesum prefix-warm compaction and the 3-layer local agent memory stack">
+  <figcaption>
+    <strong>Figure 1.</strong> Top: why naive separate-request compaction thrashes <code>llama-server</code> while same-conversation compaction (<code>samesum</code>) reuses 93.4% of cached KV tokens. Bottom: how the 3-layer local memory stack sustains multi-hour runs inside 24 GB VRAM.
+  </figcaption>
+</figure>
+
+<h2>The Fix: Compact as One More Turn of the Exact Same Conversation</h2>
+<p>
+  Instead of constructing a new summarization request, <code>samesum</code> sends the compaction prompt with:
+</p>
+<ol>
+  <li>The <strong>exact same system prompt</strong> (byte-for-byte identical)</li>
+  <li>The <strong>exact same message history</strong></li>
+  <li>The <strong>exact same tool definitions</strong> (do not strip tools!)</li>
+  <li><strong>One appended user message</strong> requesting a structured checkpoint summary (Goal, Constraints, Progress, Key Decisions, Next Steps, Critical Context)</li>
+</ol>
+<p>
+  Because the prefix is byte-identical to what <code>llama-server</code> already holds in VRAM, <code>llama.cpp</code> reuses the existing KV cache and only prefills the tiny final instruction turn (&lt;1s). Measured across a 15-turn coding agent session on RTX 3090 (<code>24gb-49k-fast</code>), this achieved <strong>93.4% KV cache reuse</strong> with <strong>0 fallback compactions</strong>.
+</p>
+
+<h3>Mandatory Safety Fallbacks</h3>
+<p>
+  Because the tool schemas remain attached to keep the prefix warm, the model <em>could</em> occasionally emit a tool call instead of plain text during the summary turn. Always validate the response and fall back cleanly to default compaction if the summary turn:
+</p>
+<ul>
+  <li>emits a tool call instead of plain text,</li>
+  <li>stops with <code>length</code> (truncated at <code>max_tokens</code>) or <code>error</code>,</li>
+  <li>returns empty text, or</li>
+  <li>is aborted by the caller.</li>
+</ul>
+
+<h2>Critical Caveat for Hybrid Attention + Recurrent Models</h2>
+<div class="callout warn">
+  <strong>Bonsai 2.5 / Qwen 3.8 warning:</strong> Hybrid attention + recurrent architectures fold prior tokens into a running state tensor rather than pure positional KV pairs. Swapping or editing a block in the middle of the history forces a full prefix re-read! Always pin the opening system prompt and tool schemas verbatim, set <code>--ctx-checkpoints 4 --cache-ram 0</code> on <code>llama-server</code>, and cut compaction cleanly between turns.
+</div>
+
+<h2>The Full 3-Layer Local Agent Memory Stack</h2>
+<p>
+  Combining prefix-warm compaction with a compact state register and an external pointer index lets one 24 GB GPU run multi-hour coding sessions without keeping 200K tokens hot in VRAM:
+</p>
+<ol>
+  <li><strong>Layer 1: Warm KV / Prefix Checkpointing (<code>samesum</code>).</strong> Preserves 93.4% of KV cache during summaries so 49K FP16 stays instant (&lt;1s compaction prefill).</li>
+  <li><strong>Layer 2: Stripped Working-Memory Register (<code>&lt;subtext&gt;</code>, ~105 words).</strong> Carries live <code>INVARIANTS</code>, <code>ACTIVE_STATE</code>, and <code>SUPERSEDED</code> overrides across compaction boundaries without context bloat (Note #02).</li>
+  <li><strong>Layer 3: Lossless Local Pointer Store (Optional SQLite FTS Pattern).</strong> Index every raw turn and tool output once into a local SQLite database, emit compact reference IDs in compacted summaries, and let the agent pull verbatim lines on demand when exact logs or diffs are needed.</li>
+</ol>
+
+<details>
+  <summary>Ready-to-Use Implementations in GitHub (Pi Extension + Stdlib Python)</summary>
+  <ul>
+    <li><code>compaction/pi-samesum.ts</code>: Drop-in extension for Pi (<code>@earendil-works/pi-coding-agent</code>) that captures exact tools via <code>before_provider_request</code> and intercepts <code>session_before_compact</code>.</li>
+    <li><code>compaction/samesum_example.py</code>: Minimal stdlib-only Python reference showing how any OpenAI-compatible agent loop talking to <code>llama-server</code> performs prefix-warm compaction with full fallback guards.</li>
+  </ul>
+</details>
+
+<h2>Next Note</h2>
+<p>
+  Most AI engineering blogs only show winning charts. In Note #07, we publish every place where <code>&lt;subtext&gt;</code> <strong>did not help</strong> (Qwen4's 0/92 XML parser refusal, short 3-turn Multi-IF chat, beyond-capability Hard10 tasks, and non-thinking mode collapse) so you know the exact boundaries before adopting it.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>
