@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honest Negative Results: Four Places Where &lt;subtext&gt; Did NOT Help | Local AI Lab</title>
+  <meta name="description" content="A transparent boundary map of our &lt;subtext&gt; dual-channel working-memory technique across 4 real benchmarks, highlighting every negative and neutral result so engineers know exactly when NOT to use it.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-07-honest-negative-results/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Honest Negative Results: Four Places Where &lt;subtext&gt; Did NOT Help | Local AI Lab">
+  <meta property="og:description" content="A transparent boundary map of our &lt;subtext&gt; dual-channel working-memory technique across 4 real benchmarks, highlighting every negative and neutral result so engineers know exactly when NOT to use it.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-07-honest-negative-results/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-07-honest-negative-results/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Honest Negative Results: Four Places Where &lt;subtext&gt; Did NOT Help | Local AI Lab">
+  <meta name="twitter:description" content="A transparent boundary map of our &lt;subtext&gt; dual-channel working-memory technique across 4 real benchmarks, highlighting every negative and neutral result so engineers know exactly when NOT to use it.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-07-honest-negative-results/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #07</span>
+        <span>2026-12-14</span>
+        <span class="tag">Negative Results</span><span class="tag">Agent Memory</span><span class="tag">Scientific Rigor</span><span class="tag">Terminal-Bench</span><span class="tag">Multi-IF</span>
+      </div>
+      <h1>Honest Negative Results: Four Places Where &lt;subtext&gt; Did NOT Help</h1>
+      <p class="lead">Where our ~105-word working-memory register hit a wall: 0/92 XML parser compliance on Qwen4, marginal lift on 3-turn Multi-IF chat, zero rescue past capability ceiling on Hard10, and collapse in non-thinking mode (51/56 -&gt; 26/56).</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val amber">0 / 92</div><div class="kpi-lbl">Qwen4 XML &lt;subtext&gt; tags emitted</div></div><div class="kpi"><div class="kpi-val accent">+1.1-2.6pp</div><div class="kpi-lbl">Modest Multi-IF lift (+8-13% tok)</div></div><div class="kpi"><div class="kpi-val amber">-1 pass</div><div class="kpi-lbl">Both models on Hard10 puzzle ceiling</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>Why Publishing Negative Results Matters More Than Highlight Reels</h2>
+<p>
+  Every week, a new prompting trick claims "+25% across the board" using one hand-picked benchmark. Real engineering requires knowing the <strong>exact operating envelope</strong> where a technique wins and the exact boundaries where it stalls or adds friction. Across 82 controlled DOE runs, 120 Docker Terminal-Bench 2.0 trials, and 2,400 <code>facebook/Multi-IF</code> turns, we mapped out <strong>four clear failure / neutral regimes</strong> for our <code>&lt;subtext&gt;</code> working-memory register.
+</p>
+
+<figure class="figure">
+  <img src="charts/subtext_boundary_map.svg" alt="Empirical boundary map comparing where subtext gives large wins versus neutral or negative results">
+  <figcaption>
+    <strong>Figure 1.</strong> Empirical operating envelope of <code>&lt;subtext&gt;</code> across all four testbeds. Large gains appear on long-horizon state tracking and in-envelope agent loops; short chat, strict XML wrapper conflicts, and out-of-envelope Hard puzzles show marginal or negative returns.
+  </figcaption>
+</figure>
+
+<h2>Boundary 1: Strict Output-Wrapper Conflicts (Qwen4 XML = 0/92 Compliance)</h2>
+<p>
+  When we switched <code>terminus-2</code> from JSON to <code>parser_name=xml</code> on Terminal-Bench 2.0 (Note #03), 5.93 GB Bonsai embraced <code>&lt;subtext&gt;</code> after <code>&lt;/response&gt;</code> (38.2% compliance, hitting 100% on 3 tasks and flipping 5/10 to 7/10 with -34% tokens).
+</p>
+<p>
+  <strong>Qwen4-35B-A3B did the exact opposite:</strong> it treated <code>&lt;/response&gt;</code> as a hard schema boundary and emitted <strong>0 out of 92</strong> actual <code>&lt;subtext&gt;</code> tags on <code>head2head10</code> (and only 9/157 = 5.7% on <code>hard10</code>). Even though Qwen4 XML's treatment arm went 10/10, checking proxy telemetry prevented us from misattributing a system-prompt framing effect to stripped working memory.
+</p>
+<div class="callout warn">
+  <strong>Rule of thumb:</strong> Never deploy an in-band tag channel without logging turn-level compliance rate! If an upstream harness forces strict JSON-only or XML-only wrappers, place the register <em>before</em> the final block or use a native tool/structured-field slot instead of fighting the model's stop-tag prior.
+</div>
+
+<h2>Boundary 2: Short 3-Turn Chat Without Compaction (<code>facebook/Multi-IF</code>)</h2>
+<p>
+  Without a conflicting XML/JSON agent wrapper, both models obeyed <code>&lt;subtext&gt;</code> naturally on <code>facebook/Multi-IF</code> English (200 conversations x 3 turns = 600 turns/arm):
+</p>
+<ul>
+  <li><strong>5.93 GB Bonsai (<code>B=2048</code>):</strong> 88.5% compliance (30.1w avg) -> all-3-turns strict rose from <strong>50.5% to 51.6% (+1.1pp)</strong>, while total tokens increased <strong>+12.6%</strong> (855K to 963K).</li>
+  <li><strong>30 GiB Qwen4 (<code>effort=low</code>):</strong> 92.5% compliance (49.5w avg) -> all-3-turns strict rose from <strong>36.2% to 38.8% (+2.6pp)</strong>, while total tokens increased <strong>+7.8%</strong> (574K to 619K).</li>
+</ul>
+<p>
+  The trade-off is honest and clear: on 3 short turns where the full prompt fits comfortably in attention and there is no multi-step agent loop to shorten, paying 30-50 extra register tokens per turn only yields a modest +1 to +2.6pp lift. <code>&lt;subtext&gt;</code> pays for itself (and turns token-negative!) on <strong>10+ turn horizons and compaction resets</strong>.
+</p>
+
+<h2>Boundary 3: Beyond-Capability Puzzles (<code>Terminal-Bench 2.0 hard10</code>)</h2>
+<p>
+  On 10 brand-new marathon Hard tasks (<code>write-compressor</code>, <code>gpt2-codegolf</code>, <code>make-mips-interpreter</code>, <code>path-tracing</code>, <code>llm-inference-batching-scheduler</code>, <code>model-extraction-relu-logits</code>, <code>polyglot-rust-c</code>, <code>sparql-university</code>, <code>password-recovery</code>, <code>fix-code-vulnerability</code>):
+</p>
+<ul>
+  <li><strong>30 GiB Qwen4:</strong> Control <strong>3/10 (30%)</strong> vs. Subtext XML <strong>2/10 (20%)</strong> (cut tokens -71% to -77% on the 2 matched passes, but dropped <code>sparql-university</code> and hit 105K/147K runaway reasoning loops).</li>
+  <li><strong>5.93 GB Bonsai:</strong> Control <strong>2/10 (20%)</strong> vs. Subtext XML <strong>1/10 (10%)</strong> (cut overall tokens -21.2% and wall time -26.9%, but dropped <code>password-recovery</code>).</li>
+</ul>
+<p>
+  Working memory preserves state; it does <strong>not</strong> invent missing algorithmic capability. When a task sits beyond a model's core competence ceiling, adding a state register will not magically solve a MIPS interpreter or path tracer.
+</p>
+
+<h2>Boundary 4: Non-Thinking Mode (<code>qwen4-none</code> Collapsed 51/56 -&gt; 26/56)</h2>
+<p>
+  When we expanded the Note #02 DOE to test Qwen4-35B-A3B with reasoning completely disabled (<code>effort=none</code>), unconstrained control already scored a clean <strong>51/56</strong> (<code>25.1K</code> tokens). Forcing the non-thinking model to self-write an inline <code>&lt;subtext&gt;</code> block crashed accuracy all the way down to <strong>26/56</strong> (at <code>76.9w</code>).
+</p>
+<p>
+  Why? Inline <code>&lt;subtext&gt;</code> works by compressing sprawling <code>&lt;think&gt;</code> scratchpads into a tight ~105-word state register. Without a thinking channel to compress, asking a fast non-thinking model to narrate structured state inline competes directly with answer generation. If you run non-thinking modes, keep state tracking out-of-band in the harness instead of inline.
+</p>
+
+<h2>Summary: When to Use <code>&lt;subtext&gt;</code> (and When to Skip It)</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Regime</th>
+        <th>Measured Effect</th>
+        <th>Verdict</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Long-horizon state &amp; overrides (15-30 turns, compaction)</td>
+        <td><strong>+4 to +11 checks (+19.6pp), -38% tok</strong></td>
+        <td><strong>Strong YES (keep &lt;= 110 words!)</strong></td>
+      </tr>
+      <tr>
+        <td>In-envelope multi-step CLI agents (Bonsai TB2 XML)</td>
+        <td><strong>+20pp (5/10 to 7/10), -34% tok</strong></td>
+        <td><strong>Strong YES (verify compliance!)</strong></td>
+      </tr>
+      <tr>
+        <td>Short 3-turn chat (Multi-IF)</td>
+        <td>+1.1pp to +2.6pp, +8% to +13% tok</td>
+        <td>Optional (small gain, minor token cost)</td>
+      </tr>
+      <tr>
+        <td>Out-of-envelope Hard puzzles (Hard10) / &gt;140w bloat</td>
+        <td>-1 pass on Hard10; cliff collapse &gt;140w</td>
+        <td><strong>NO (escalate model / cap width!)</strong></td>
+      </tr>
+      <tr>
+        <td>Non-thinking mode (<code>qwen4-none</code>)</td>
+        <td>51/56 -&gt; 26/56 (-25 checks)</td>
+        <td><strong>NO (keep state out-of-band!)</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warn">
+  <strong>Bonus Negative Result (Paper #5: Pointer Displacement):</strong> In our newly published <code>ContextQLite</code> preprint (<a href="https://zenodo.org/records/25152856" target="_blank" rel="noopener">DOI 10.5281/zenodo.25152856</a>), we ran into an analogous boundary on Layer 3 pointer memory across <code>14</code> profiles and <code>3</code> model families: while active SQLite FTS5 retrieval lifted non-thinking Bonsai 2.5 from <code>26/60 (43.3%)</code> to <code>55/60 (91.7%)</code>, injecting passive <code>[CTQ:...]</code> anchor stubs unconditionally into thinking models caused <strong>Pointer Displacement</strong> (<code>627/840 -&gt; 522/840</code> pooled). Just like <code>&lt;subtext&gt;</code>, memory scaffolding must be gated to the regime where it helps rather than switched on blindly.
+</div>
+
+<h2>Next Note</h2>
+<p>
+  In Note #08, we zoom out to hardware economics: comparing our completed <strong>128.23-hour Google AI Ultra 20x (EUR 219.99/month) Colab H100 telemetry audit</strong> (<code>9/11,922</code> hits = <code>0.075%</code>, <code>45.9h</code> to the first H100) against everything a single paid-off <strong>24 GB RTX 3090</strong> actually shipped over the exact same window.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>

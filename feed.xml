@@ -4,7 +4,13 @@
     <title>Local AI Lab</title>
     <link>https://ianbruton.github.io/local-ai-lab/</link>
     <description>Empirical local LLM systems, benchmarks, and reproducible field notes.</description>
-    <lastBuildDate>Sun, 13 Dec 2026 22:49:15 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 11:00:35 +0000</lastBuildDate>
+    <item>
+      <title>Honest Negative Results: Four Places Where &lt;subtext&gt; Did NOT Help</title>
+      <link>https://ianbruton.github.io/local-ai-lab/day-07-honest-negative-results/</link>
+      <guid>https://ianbruton.github.io/local-ai-lab/day-07-honest-negative-results/</guid>
+      <description>A transparent boundary map of our &lt;subtext&gt; dual-channel working-memory technique across 4 real benchmarks, highlighting every negative and neutral result so engineers know exactly when NOT to use it.</description>
+    </item>
     <item>
       <title>Deep Dive: Prefix-Warm KV Compaction (93.4% Reuse) &amp; Hybrid Recurrent-State Gotchas</title>
       <link>https://ianbruton.github.io/local-ai-lab/day-06-samesum-kv-compaction/</link>

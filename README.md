@@ -4,6 +4,7 @@ Read the formatted HTML field notes and charts here: **[https://ianbruton.github
 
 ## Published Field Notes
 
+- **Note #07 (2026-12-14):** [Honest Negative Results: Four Places Where <subtext> Did NOT Help](https://ianbruton.github.io/local-ai-lab/day-07-honest-negative-results/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext)
 - **Note #06 (2026-12-13):** [Deep Dive: Prefix-Warm KV Compaction (93.4% Reuse) & Hybrid Recurrent-State Gotchas](https://ianbruton.github.io/local-ai-lab/day-06-samesum-kv-compaction/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/compaction)
 - **Note #05 (2026-12-12):** [The Specialization Paradox (and Why Leaderboards Measure Puzzles Instead of Competence)](https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup)
 - **Note #04 (2026-12-11):** [Is It the Model, or Is It the English? A Controlled 2x2 Study of ASD-STE100](https://ianbruton.github.io/local-ai-lab/day-04-asd-ste100-english-test/) | [Code & Configs](https://github.com/ianbruton/local-ai-lab)
