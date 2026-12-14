@@ -17,8 +17,8 @@ Read the formatted HTML field notes and charts here: **[https://ianbruton.github
 - **Paper #1 (MoAS v1.3):** [DOI 10.5281/zenodo.25134824](https://zenodo.org/records/25134824) | [github.com/ianbruton/moas](https://github.com/ianbruton/moas) (MIT)
 - **Paper #2 (Read the Model Card v1.1):** [DOI 10.5281/zenodo.25129569](https://zenodo.org/records/25129569) | 18-file dataset archive on Zenodo
 - **Paper #3 (From Riddles to Runbooks v1.0):** [DOI 10.5281/zenodo.25120610](https://zenodo.org/records/25120610) | [github.com/ianbruton/riddle-to-runbook](https://github.com/ianbruton/riddle-to-runbook) (MIT)
-- **Paper #4 (Verify Locally, Offload Isomorphically v1.1):** [DOI 10.5281/zenodo.25135583](https://zenodo.org/records/25135583) | [github.com/ianbruton/isomorphic-offload](https://github.com/ianbruton/isomorphic-offload) (MIT)
-- **Paper #5 (ContextQLite v1.0):** [DOI 10.5281/zenodo.25152856](https://zenodo.org/records/25152856) | Deterministic SQLite FTS5 verbatim memory & Pointer Displacement study
+- **Paper #4 (Verify Locally, Offload Isomorphically v1.2):** [DOI 10.5281/zenodo.25211944](https://zenodo.org/records/25211944) | [github.com/ianbruton/isomorphic-offload](https://github.com/ianbruton/isomorphic-offload) (MIT)
+- **Paper #5 (ContextQLite v1.1):** [DOI 10.5281/zenodo.25211930](https://zenodo.org/records/25211930) | Deterministic SQLite FTS5 verbatim memory & Pointer Displacement study
 
 ## Companion Repositories
 
