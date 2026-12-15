@@ -4,6 +4,7 @@ Read the formatted HTML field notes and charts here: **[https://ianbruton.github
 
 ## Published Field Notes
 
+- **Note #08 (2026-12-15):** [EUR 219.99/mo Cloud Waitlist vs. One Paid-Off 24 GB RTX 3090](https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/) | [Code & Configs](https://github.com/ianbruton/colab-h100-availability-audit)
 - **Note #07 (2026-12-14):** [Honest Negative Results: Four Places Where <subtext> Did NOT Help](https://ianbruton.github.io/local-ai-lab/day-07-honest-negative-results/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/subtext)
 - **Note #06 (2026-12-13):** [Deep Dive: Prefix-Warm KV Compaction (93.4% Reuse) & Hybrid Recurrent-State Gotchas](https://ianbruton.github.io/local-ai-lab/day-06-samesum-kv-compaction/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup/tree/main/compaction)
 - **Note #05 (2026-12-12):** [The Specialization Paradox (and Why Leaderboards Measure Puzzles Instead of Competence)](https://ianbruton.github.io/local-ai-lab/day-05-specialization-and-competence/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup)

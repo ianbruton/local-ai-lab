@@ -4,7 +4,13 @@
     <title>Local AI Lab</title>
     <link>https://ianbruton.github.io/local-ai-lab/</link>
     <description>Empirical local LLM systems, benchmarks, and reproducible field notes.</description>
-    <lastBuildDate>Mon, 14 Dec 2026 23:08:07 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 11:00:36 +0000</lastBuildDate>
+    <item>
+      <title>EUR 219.99/mo Cloud Waitlist vs. One Paid-Off 24 GB RTX 3090</title>
+      <link>https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/</link>
+      <guid>https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/</guid>
+      <description>Side-by-side factual comparison of a completed 128.23-hour audited Google AI Ultra 20x (EUR 219.99/mo) Colab H100 queue (9/11,922 = 0.075%, 45.9h to first allocation, 0 HTTP 429s) versus real output delivered by a single paid-off 24 GB RTX 3090 over the exact same window.</description>
+    </item>
     <item>
       <title>Honest Negative Results: Four Places Where &lt;subtext&gt; Did NOT Help</title>
       <link>https://ianbruton.github.io/local-ai-lab/day-07-honest-negative-results/</link>

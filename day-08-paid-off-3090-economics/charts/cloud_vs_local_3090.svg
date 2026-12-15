@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="540" viewBox="0 0 880 540">
+  <rect width="880" height="540" rx="14" fill="#ffffff"/>
+  <rect x="0" y="0" width="880" height="6" fill="#0f172a"/>
+
+  <text x="36" y="46" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="22" font-weight="800" fill="#0f172a">Cloud Subscription Waitlist vs. Paid-Off 24 GB RTX 3090</text>
+  <text x="36" y="70" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="14" font-weight="500" fill="#475569">Completed 128.23-hour Colab H100 audit (Dec 7-12, 2026) vs. single local RTX 3090</text>
+
+  <!-- Left Card: Cloud -->
+  <rect x="32" y="96" width="396" height="412" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="32" y="96" width="396" height="48" rx="12" fill="#d97706"/>
+  <text x="230" y="126" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="16" font-weight="800" fill="#ffffff">Google AI Ultra 20x (Colab H100 Queue)</text>
+
+  <text x="56" y="182" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="38" font-weight="800" fill="#b45309">9 / 11,922</text>
+  <text x="56" y="204" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="700" fill="#78350f">H100 hits in 128.23h (0.075%, 0 HTTP 429s)</text>
+
+  <line x1="56" y1="224" x2="404" y2="224" stroke="#fde68a" stroke-width="1.5"/>
+
+  <text x="56" y="256" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">Monthly plan: EUR 219.99 / mo</text>
+  <text x="56" y="286" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">Time to 1st H100: 45.9 hours (2,755.5 min)</text>
+  <text x="56" y="316" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">95% CI upper bound: &lt;= 0.132% per attempt</text>
+  <text x="56" y="346" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">Human wait (10x/day): 52.6 median days</text>
+  <text x="56" y="376" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">Status: Audit complete (H100 assigned)</text>
+
+  <rect x="56" y="408" width="348" height="74" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="72" y="435" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13" font-weight="800" fill="#92400e">Takeaway:</text>
+  <text x="72" y="455" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="500" fill="#78350f">Consumer-tier shared H100 capacity cannot be</text>
+  <text x="72" y="472" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="500" fill="#78350f">relied on as an interactive engineering floor.</text>
+
+  <!-- Right Card: Local 3090 -->
+  <rect x="452" y="96" width="396" height="412" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="452" y="96" width="396" height="48" rx="12" fill="#059669"/>
+  <text x="650" y="126" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="16" font-weight="800" fill="#ffffff">One Paid-Off 24 GB RTX 3090 (Local)</text>
+
+  <text x="476" y="182" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="38" font-weight="800" fill="#047857">100% Uptime</text>
+  <text x="476" y="204" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13.5" font-weight="700" fill="#065f46">$0 / token marginal cost, zero queue wait</text>
+
+  <line x1="476" y1="224" x2="824" y2="224" stroke="#a7f3d0" stroke-width="1.5"/>
+
+  <text x="476" y="256" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">82-run &lt;subtext&gt; DOE (2 models, 6 budgets)</text>
+  <text x="476" y="286" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">120+ real Docker Terminal-Bench 2.0 trials</text>
+  <text x="476" y="316" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">2,400 Multi-IF turns + 1,000+ HumanEval+</text>
+  <text x="476" y="346" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">5 published Zenodo preprints + 3 MIT repos</text>
+  <text x="476" y="376" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="14" font-weight="700" fill="#0f172a">Peak speed: 171.7 tok/s Qwen4 / 4x-8x Bonsai</text>
+
+  <rect x="476" y="408" width="348" height="74" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="492" y="435" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="13" font-weight="800" fill="#065f46">Takeaway:</text>
+  <text x="492" y="455" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="500" fill="#064e3b">Own your baseline inference floor locally;</text>
+  <text x="492" y="472" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12.5" font-weight="500" fill="#064e3b">rent dedicated cloud GPUs only for true spikes.</text>
+</svg>

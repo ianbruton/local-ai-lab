@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EUR 219.99/mo Cloud Waitlist vs. One Paid-Off 24 GB RTX 3090 | Local AI Lab</title>
+  <meta name="description" content="Side-by-side factual comparison of a completed 128.23-hour audited Google AI Ultra 20x (EUR 219.99/mo) Colab H100 queue (9/11,922 = 0.075%, 45.9h to first allocation, 0 HTTP 429s) versus real output delivered by a single paid-off 24 GB RTX 3090 over the exact same window.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="EUR 219.99/mo Cloud Waitlist vs. One Paid-Off 24 GB RTX 3090 | Local AI Lab">
+  <meta property="og:description" content="Side-by-side factual comparison of a completed 128.23-hour audited Google AI Ultra 20x (EUR 219.99/mo) Colab H100 queue (9/11,922 = 0.075%, 45.9h to first allocation, 0 HTTP 429s) versus real output delivered by a single paid-off 24 GB RTX 3090 over the exact same window.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EUR 219.99/mo Cloud Waitlist vs. One Paid-Off 24 GB RTX 3090 | Local AI Lab">
+  <meta name="twitter:description" content="Side-by-side factual comparison of a completed 128.23-hour audited Google AI Ultra 20x (EUR 219.99/mo) Colab H100 queue (9/11,922 = 0.075%, 45.9h to first allocation, 0 HTTP 429s) versus real output delivered by a single paid-off 24 GB RTX 3090 over the exact same window.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #08</span>
+        <span>2026-12-15</span>
+        <span class="tag">GPU Economics</span><span class="tag">RTX 3090</span><span class="tag">Google Colab</span><span class="tag">Local AI</span><span class="tag">Infrastructure</span>
+      </div>
+      <h1>EUR 219.99/mo Cloud Waitlist vs. One Paid-Off 24 GB RTX 3090</h1>
+      <p class="lead">Across a completed 128.23-hour official API audit, Google Colab allocated 9/11,922 H100s (0.075%, 45.9h to the first hit). Over the same window, one local RTX 3090 shipped 4 published preprints, 3 MIT repos, and thousands of benchmark trials.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val amber">9 / 11,922</div><div class="kpi-lbl">Colab H100 hits (0.075%, 45.9h to 1st hit)</div></div><div class="kpi"><div class="kpi-val green">$0 / tok</div><div class="kpi-lbl">Paid-off 24 GB RTX 3090 marginal cost</div></div><div class="kpi"><div class="kpi-val accent">4x slots</div><div class="kpi-lbl">Parallel 5.93 GB Bonsai workers on 3090</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>Two Computers, Same Week, Very Different Output</h2>
+<p>
+  Every serious local-AI builder eventually asks: <em>"Is running local GPUs actually worth the hassle when cloud subscriptions bundle huge Compute Unit allowances?"</em>
+</p>
+<p>
+  Over the exact same week (Dec 7-12, 2026), we ran both side by side until our Colab audit completed:
+</p>
+<ul>
+  <li><strong>Cloud track:</strong> A paid <strong>Google AI Ultra 20x (EUR 219.99/month)</strong> account with 2,783.61 unspent Compute Units waiting in a clean, rate-limit-compliant official API queue (<code>35.0s</code> cadence, <code>0</code> HTTP 429s across all 4 UTC time-of-day quadrants) for a single Google Colab H100 runtime.</li>
+  <li><strong>Local track:</strong> One paid-off <strong>24 GB RTX 3090</strong> sitting under a desk running open-weight local models (<code>Qwen4-35B-A3B</code>, <code>5.93 GB Ternary Bonsai 2.5</code>, and <code>Qwen3.8-27B</code>) via <code>llama.cpp</code>.</li>
+</ul>
+
+<figure class="figure">
+  <img src="charts/cloud_vs_local_3090.svg" alt="Factual side-by-side comparison of the completed 128.23-hour Colab H100 audit versus actual local RTX 3090 benchmark output">
+  <figcaption>
+    <strong>Figure 1.</strong> Final completed 128.23-hour Google Colab H100 telemetry audit (<code>9/11,922</code> hits = <code>0.075%</code>, <code>45.9h</code> to the very first H100, audit closed Dec 12) vs. completed reproducible workloads on one paid-off 24 GB RTX 3090 over the exact same window.
+  </figcaption>
+</figure>
+
+<h2>What Each Side Actually Delivered</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th>Google AI Ultra 20x (Colab H100 Queue)</th>
+        <th>Single Paid-Off RTX 3090 (24 GB Local)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Recurring Fee</strong></td>
+        <td>EUR 219.99 / month (top consumer tier)</td>
+        <td>$0 / month (electricity only)</td>
+      </tr>
+      <tr>
+        <td><strong>H100 / GPU Availability</strong></td>
+        <td><strong>9 / 11,922</strong> clean API attempts over <strong>128.23h</strong> (<code>0.075%</code>, 95% CI &lt;= <code>0.132%</code>, 0 HTTP 429s; audit completed Dec 12)</td>
+        <td><strong>100% uptime</strong> (zero queue, zero rate limits)</td>
+      </tr>
+      <tr>
+        <td><strong>Time to First GPU / Wait</strong></td>
+        <td><strong>45.9 hours</strong> (2,755.5 min) automated polling to 1st H100; <strong>52.6 median days</strong> for a human clicking Connect 10x/day (1.31% 1-day prob)</td>
+        <td><strong>0 seconds</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Time-of-Day Breakdown</strong></td>
+        <td>00-06 UTC: 4/2,686 | 06-12 UTC: 3/2,923 | 12-18 UTC: 1/3,255 | 18-24 UTC: 1/3,058</td>
+        <td>Uniform 24/7 availability across every timezone</td>
+      </tr>
+      <tr>
+        <td><strong>Completed Work (Same Window)</strong></td>
+        <td>9 brief H100 assignments after ~2 days waiting (most of the 2,783.61 CUs sat idle)</td>
+        <td><strong>82 DOE runs + 120+ Docker TB2 trials + 2,400 Multi-IF turns + 1,000+ HumanEval+ evals + 5 published Zenodo preprints</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Concurrency Envelope</strong></td>
+        <td>0.075% per-attempt chance of 1 slot</td>
+        <td>1x Qwen4 (171.7 tok/s) OR <strong>4x-8x parallel 5.93 GB Bonsai workers</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>The Practical Lesson: Own Your Floor, Rent Only Your Spikes</h2>
+<p>
+  This is not an argument that cloud GPUs are useless. When you truly need 80 GB of HBM3 for full-precision 35B fine-tuning or massive parallel vLLM sweeps, dedicated on-demand cloud compute (with real capacity guarantees, not consumer waitlists) is indispensable.
+</p>
+<p>
+  What this completed 128-hour side-by-side makes impossible to ignore is the value of <strong>owning your baseline inference floor</strong>:
+</p>
+<ul>
+  <li><strong>Zero availability anxiety:</strong> A paid-off 24 GB card never returns <code>NO_RUNTIMES: generic::resource_exhausted</code> for 45.9 straight hours at 3 AM.</li>
+  <li><strong>Zero marginal token cost encourages real science:</strong> Running full 164/164 regression checks instead of cutting corners on 10-task cherry-picks (Note #04) and running 80+ Docker trials (Note #03) is effortless when tokens cost $0.</li>
+  <li><strong>Small VRAM optimizations compound:</strong> Even reclaiming 0.5-1.5 GiB by moving your Linux desktop display onto an integrated GPU (like a Ryzen 7800X3D Radeon iGPU) is enough to unlock <strong>128K FP16 KV</strong> on Qwen4 (which missed 24 GB by only ~299 MiB!).</li>
+</ul>
+
+<div class="callout good">
+  <strong>Measured Hybrid Proof ($29.12 on-demand burst):</strong> When we needed quick burst access to datacenter GPUs to verify RTX 4090 / 5090 silicon and benchmark full unquantized BF16 baselines on H100/H200 (covered in Note #10), pay-as-you-go on-demand pods let us spin up, verify, and terminate back to <code>$0.00/hr</code> in one afternoon for <strong><code>$29.12</code> total</strong>, less than one-eighth of a EUR 219.99/month consumer waitlist that took 45.9 hours of automated polling to grant a single H100.
+</div>
+
+<div class="callout">
+  <strong>Archived Colab H100 audit dataset (completed Dec 12, 2026):</strong> Once we were assigned H100s and finished all 4 UTC quadrants (128.23 continuous hours, 11,922 clean attempts, 0 HTTP 429s), we retired the poller permanently and archived all sanitized logs + Clopper-Pearson charts at <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">github.com/ianbruton/colab-h100-availability-audit</a>.
+</div>
+
+<h2>Next Note</h2>
+<p>
+  Once you own a paid-off local GPU running both a 5.93 GB dense specialist and a 29.84 GiB sparse MoE, how do you route work between them (and detect double-fail traps for cloud escalation) without burning GPU VRAM? In Note #09, we show why 1D binary routers collapse into 180-degree gradient cancellation and how a <strong>4-spoke Radial Entanglement <code>0.6B</code> CPU router</strong> fixes it at <code>0 MiB</code> VRAM.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>
