@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="540" viewBox="0 0 880 540">
+  <rect width="880" height="540" rx="14" fill="#ffffff"/>
+  <rect x="0" y="0" width="880" height="6" fill="#0284c7"/>
+
+  <text x="36" y="44" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#0f172a">Radial Entanglement 4-Spoke 0.6B CPU Router (0 MiB GPU VRAM)</text>
+  <text x="36" y="68" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13.5" font-weight="500" fill="#475569">5-fold nested CV across #692 (N=184 mixed) and #695 (N=274 Official Configs) | 205.3 ms median on 7800X3D CPU</text>
+
+  <!-- Left panel: #692 fixing 1D cancellation -->
+  <rect x="32" y="92" width="400" height="412" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="52" y="122" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="15" font-weight="800" fill="#0f172a">#692 Mixed Local Suite (N=184, 13 traps)</text>
+  <text x="52" y="142" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12" fill="#64748b">Accuracy (%) - 4-spoke fixes 1D binary collapse</text>
+
+  <!-- Bars left: scale 80%..96% -> width 0..220px at x=168 -->
+  <text x="160" y="190" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="600" fill="#334155">1D Binary (#677)</text>
+  <rect x="168" y="174" width="90" height="24" rx="5" fill="#dc2626"/>
+  <text x="266" y="191" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#dc2626">85.3-88.6%</text>
+
+  <text x="160" y="242" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="600" fill="#334155">Always-Bonsai</text>
+  <rect x="168" y="226" width="118" height="24" rx="5" fill="#64748b"/>
+  <text x="294" y="243" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#475569">88.59% (163/184)</text>
+
+  <text x="160" y="294" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">4-Spoke (0% esc)</text>
+  <rect x="168" y="278" width="148" height="24" rx="5" fill="#0284c7"/>
+  <text x="324" y="295" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#0284c7">90.76% (167/184)</text>
+
+  <text x="160" y="346" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="600" fill="#334155">2-Model Oracle</text>
+  <rect x="168" y="330" width="178" height="24" rx="5" fill="#d97706"/>
+  <text x="354" y="347" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#b45309">92.93%</text>
+
+  <text x="160" y="398" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="800" fill="#059669">4-Spoke (4.9% esc)</text>
+  <rect x="168" y="382" width="189" height="24" rx="5" fill="#059669"/>
+  <text x="364" y="399" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="800" fill="#059669">93.71%</text>
+
+  <rect x="52" y="434" width="360" height="50" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="64" y="454" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#0f172a">Beats 2-Model Local Oracle with just 9 escalations</text>
+  <text x="64" y="472" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="11.5" fill="#475569">15/19 decisive wins | 6/13 traps caught | Trap AUROC 0.7647</text>
+
+  <!-- Right panel: #695 Official-Config Selective Escalation Curve -->
+  <rect x="448" y="92" width="400" height="412" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="468" y="122" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="15" font-weight="800" fill="#0f172a">#695 Official-Config Suite (N=274, 50 traps)</text>
+  <text x="468" y="142" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12" fill="#64748b">Local Kept Accuracy (%) vs. Cloud Escalation Budget</text>
+
+  <!-- Grid: X=505..815 (0%..20%), Y=395..185 (78%..92%) -->
+  <line x1="505" y1="395" x2="815" y2="395" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="505" y1="185" x2="505" y2="395" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="505" y1="335" x2="815" y2="335" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="505" y1="275" x2="815" y2="275" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="505" y1="215" x2="815" y2="215" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+
+  <!-- Y labels -->
+  <text x="498" y="399" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">78%</text>
+  <text x="498" y="339" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">82%</text>
+  <text x="498" y="279" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">86%</text>
+  <text x="498" y="219" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">90%</text>
+
+  <!-- X labels -->
+  <text x="505" y="414" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">0%</text>
+  <text x="583" y="414" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">5%</text>
+  <text x="660" y="414" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">10%</text>
+  <text x="738" y="414" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">15%</text>
+  <text x="815" y="414" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">20%</text>
+
+  <!-- Oracle horizontal line at 81.75% -> y = 395 - (3.75/14)*210 = 338.75 -->
+  <line x1="505" y1="339" x2="815" y2="339" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="812" y="355" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="11" font-weight="700" fill="#b45309">2-Model Local Oracle (81.75%)</text>
+
+  <!-- Curve: (0, 81.02)->(505,350), (5.1,83.85)->(584,307), (9.9,86.23)->(658,272), (15.0,88.41)->(738,239), (20.1,88.58)->(815,236) -->
+  <polyline fill="none" stroke="#059669" stroke-width="3.2" points="505,350 584,307 658,272 738,239 815,236"/>
+  <circle cx="505" cy="350" r="5" fill="#059669"/>
+  <circle cx="584" cy="307" r="5" fill="#059669"/>
+  <circle cx="658" cy="272" r="5" fill="#059669"/>
+  <circle cx="738" cy="239" r="6" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="815" cy="236" r="5" fill="#059669"/>
+
+  <text x="584" y="294" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700" fill="#0f172a">83.9%</text>
+  <text x="658" y="259" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700" fill="#0f172a">86.2%</text>
+  <text x="738" y="222" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11.5" font-weight="800" fill="#059669">88.4% (25/50 traps)</text>
+
+  <rect x="468" y="434" width="360" height="50" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="480" y="454" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#0f172a">Spoke 3 catches 50% of double-fail traps at 15% esc</text>
+  <text x="480" y="472" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="11.5" fill="#475569">Trap AUROC 0.7645 | 205.3 ms CPU median | 0 MiB GPU VRAM</text>
+</svg>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why 1D Binary Routers Collapse (and How a 4-Spoke 0.6B CPU Router Fixes It) | Local AI Lab</title>
+  <meta name="description" content="From 1D binary router failure (#677) to a 4-spoke radial entanglement Qwen3-0.6B router (#692 on 184 tasks: 90.76% routing / 93.71% kept at 4.9% escalation; #695 on 274 Official-Config tasks: 0.765 trap AUROC, catching 50% of double-fail traps at 15% escalation for 88.41% kept accuracy) running at 205 ms median on a Ryzen 7800X3D CPU with zero GPU VRAM.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Why 1D Binary Routers Collapse (and How a 4-Spoke 0.6B CPU Router Fixes It) | Local AI Lab">
+  <meta property="og:description" content="From 1D binary router failure (#677) to a 4-spoke radial entanglement Qwen3-0.6B router (#692 on 184 tasks: 90.76% routing / 93.71% kept at 4.9% escalation; #695 on 274 Official-Config tasks: 0.765 trap AUROC, catching 50% of double-fail traps at 15% escalation for 88.41% kept accuracy) running at 205 ms median on a Ryzen 7800X3D CPU with zero GPU VRAM.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Why 1D Binary Routers Collapse (and How a 4-Spoke 0.6B CPU Router Fixes It) | Local AI Lab">
+  <meta name="twitter:description" content="From 1D binary router failure (#677) to a 4-spoke radial entanglement Qwen3-0.6B router (#692 on 184 tasks: 90.76% routing / 93.71% kept at 4.9% escalation; #695 on 274 Official-Config tasks: 0.765 trap AUROC, catching 50% of double-fail traps at 15% escalation for 88.41% kept accuracy) running at 205 ms median on a Ryzen 7800X3D CPU with zero GPU VRAM.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #09</span>
+        <span>2026-12-16</span>
+        <span class="tag">Routing</span><span class="tag">Qwen3-0.6B</span><span class="tag">Radial Entanglement</span><span class="tag">CPU Sidecar</span><span class="tag">Control Plane</span>
+      </div>
+      <h1>Why 1D Binary Routers Collapse (and How a 4-Spoke 0.6B CPU Router Fixes It)</h1>
+      <p class="lead">Collapsing accuracy, speed, and double-fail traps onto one scalar label creates 180-degree gradient cancellation. Splitting them into a 4-spoke radial head on Qwen3-0.6B runs in 205 ms on CPU with 0 MiB GPU VRAM and catches 50% of local double-fail traps at 15% cloud escalation.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val accent">205.3 ms</div><div class="kpi-lbl">7800X3D CPU median latency (0 MiB VRAM)</div></div><div class="kpi"><div class="kpi-val green">93.71%</div><div class="kpi-lbl">Kept acc on #692 (4.9% esc, beats Oracle)</div></div><div class="kpi"><div class="kpi-val amber">50.0% traps</div><div class="kpi-lbl">Caught at 15% cloud esc on #695 (88.41% kept)</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>Origin: Bringing JEPA-Style Circular Geometry to Non-JEPA LLMs</h2>
+<p>
+  This experiment started from a simple question after watching a short explainer on how <strong>JEPA</strong> architectures use circular / radial latent geometry: <em>how could we get something similar working for standard non-JEPA autoregressive LLMs?</em>
+</p>
+<p>
+  Our first testbed was local model routing. In Note #05 we saw <strong>5.93 GB Ternary Bonsai 2.5</strong> crush <strong>30 GiB Qwen4-35B-A3B</strong> on <code>HumanEval+</code> and <code>Multi-IF</code> while Qwen4 won hard multi-step CLI tasks. When we first trained a standard 1D binary <code>Qwen3-0.6B</code> LoRA router (<code>#677</code>), it collapsed: scoring <code>157-163/184</code> and failing to beat a trivial "Always-Bonsai" baseline (<code>163/184</code>).
+</p>
+<p>
+  Why? Collapsing every task onto a single <code>{0, 1}</code> scalar line entangles opposing objectives into <strong>180-degree gradient cancellation</strong>:
+</p>
+<ul>
+  <li><strong>Tie-break speed labels</strong> pull directly opposite to <strong>decisive accuracy labels</strong> on the exact same prompt family.</li>
+  <li><strong>Double-fail traps</strong> (tasks where <em>both</em> local models fail) get forced into arbitrary <code>0</code> or <code>1</code> labels, injecting pure noise into the decision boundary.</li>
+</ul>
+
+<h2>First Applied Signal: 4-Spoke Radial Entanglement Geometry</h2>
+<p>
+  Instead of forcing one scalar axis to argue with itself, we projected the hidden representation onto a <strong>4-spoke radial head</strong> on a <code>38.58 MB</code> <code>Qwen3-0.6B</code> LoRA (5-fold stratified nested CV, zero leakage), planting our first empirical flag for <strong>Radial Entanglement</strong> routing:
+</p>
+<ol>
+  <li><strong>Spoke 1:</strong> <code>P(Bonsai passes)</code></li>
+  <li><strong>Spoke 2:</strong> <code>P(Qwen4 passes)</code></li>
+  <li><strong>Spoke 3 (Trap Spoke):</strong> <code>P(Both local models fail)</code> (direct cloud-escalation signal)</li>
+  <li><strong>Spoke 4:</strong> <code>log(t_Qwen4 / t_Bonsai)</code> (latency advantage)</li>
+</ol>
+
+<figure class="figure">
+  <img src="charts/radial_entanglement_router.svg" alt="4-spoke Radial Entanglement Qwen3-0.6B router results across #692 and #695 suites">
+  <figcaption>
+    <strong>Figure 1.</strong> Left: fixing 1D cancellation on <code>#692</code> (<code>N=184</code>), where 4-spoke routing jumps to <code>90.76%</code> and <code>4.9%</code> trap escalation reaches <code>93.71%</code> kept accuracy (beating the 2-model Oracle). Right: selective trap escalation curve on <code>#695</code> Official Configs (<code>N=274</code>, 50 double-fail traps, <code>0.765</code> AUROC) running at <code>205.3 ms</code> median on a 7800X3D CPU with <code>0 MiB</code> GPU VRAM.
+  </figcaption>
+</figure>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Experiment Suite</th>
+        <th class="num">Always-Bonsai</th>
+        <th class="num">2-Model Oracle</th>
+        <th class="num">4-Spoke 0.6B Routing</th>
+        <th class="num">Trap AUROC</th>
+        <th class="num">Kept Acc w/ Selective Escalation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>#692 Mixed Local Suite</strong> (<code>N=184</code>, 19 decisive, 13 traps)</td>
+        <td class="num">163/184 (88.59%)</td>
+        <td class="num">171/184 (92.93%)</td>
+        <td class="num"><strong>167/184 (90.76%, 15/19 decisive)</strong></td>
+        <td class="num"><strong>0.7647</strong></td>
+        <td class="num"><strong>93.71%</strong> (164/175 @ 4.9% esc)</td>
+      </tr>
+      <tr>
+        <td><strong>#695 Official-Config Suite</strong> (<code>N=274</code>: 164 HE+ / 100 Multi-IF / 10 TB2, 50 traps)</td>
+        <td class="num">222/274 (81.02%)</td>
+        <td class="num">224/274 (81.75%)</td>
+        <td class="num">222/274 (81.02% nested CV)</td>
+        <td class="num"><strong>0.7645</strong></td>
+        <td class="num"><strong>88.41%</strong> (206/233 @ 15.0% esc, 25/50 traps!)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Two Sharp Lessons From Comparing #692 and #695</h2>
+<p>
+  Running the exact same 4-spoke architecture on both suites revealed a textbook systems insight:
+</p>
+<ul>
+  <li><strong>When two local specialists have genuine complementary wins (#692):</strong> decoupling the spokes immediately fixed 1D cancellation, jumping zero-tune routing from <code>157-163/184</code> to <strong><code>167/184</code> (<code>90.76%</code>, 15/19 decisive)</strong>, and escalating just 9 tasks (<code>4.9%</code>) caught <code>6/13</code> traps to reach <strong><code>93.71%</code> kept accuracy</strong>, beating the 2-model local Oracle (<code>92.93%</code>).</li>
+  <li><strong>When one local model dominates under Official Configs (#695):</strong> once Bonsai moved to Official Configs (<code>222/274</code> vs. Qwen4 <code>187/274</code>, 37:2 decisive), local-vs-local routing only has a +2 task ceiling. Yet <strong>Spoke 3 (Trap Detection) remained rock-solid at <code>0.7645</code> AUROC</strong>: escalating just <code>9.9%</code> (27 tasks) caught <code>18/50</code> traps (<code>86.23%</code> kept), and escalating <code>15.0%</code> (41 tasks) caught <strong><code>25/50</code> (50.0%) of all double-fail traps</strong>, lifting local kept accuracy by <strong><code>+7.4pp</code> to <code>88.41%</code></strong>.</li>
+</ul>
+
+<div class="callout good">
+  <strong>Zero GPU VRAM tax:</strong> Benchmarking the merged <code>Qwen3-0.6B</code> 4-spoke router strictly on our Ryzen 7 7800X3D CPU (BF16 PyTorch, <code>0 MiB</code> GPU VRAM) measured <strong><code>205.3 ms</code> median</strong> (<code>210.9 ms</code> mean, <code>268.4 ms</code> p95) on <code>#695</code> and <code>212.7 ms</code> median on <code>#692</code>. Your RTX 3090 keeps 100% of its 24 GB VRAM for the main worker pool while the CPU runs the control plane in the background.
+</div>
+
+<div class="callout">
+  <strong>Related work note:</strong> Our radial framing is distinct from <em>RadialRouter</em> / <em>RadialFormer</em> (Jin et al., EMNLP 2025 Findings, <code>arXiv:2506.03880</code>), which uses a radial star-graph attention topology between a query relay node and candidate LLM satellite nodes trained against a combined performance-cost distribution. Drawing instead from hyperspherical/radial-angular separation in JEPA world models (e.g., SPHERE-JEPA), our 4-spoke head decouples per-model pass probabilities, latency ratio, and an explicit double-fail trap spoke on a non-JEPA <code>0.6B</code> autoregressive LLM to eliminate 1D gradient cancellation.
+</div>
+
+<div class="callout">
+  <strong>Where this leads next (Paper #6 System-1 Controller):</strong> Because this <code>0.6B</code> CPU control plane costs <code>0 MiB</code> VRAM and ~<code>205 ms</code>, it generalizes naturally beyond Bonsai-vs-Qwen4 routing. In our upcoming capstone (Paper #6), we extend the same open-weights radial architecture to predict per-family thinking budgets (avoiding both under-budgeted truncation and overthinking collapse) and to gate <strong>Paper #5 <code>ContextQLite</code></strong> (<a href="https://zenodo.org/records/25152856" target="_blank" rel="noopener">DOI 10.5281/zenodo.25152856</a>) retrieval so verbatim pointer injection turns ON where it lifts accuracy and stays OFF where clean context already peaks.
+</div>
+
+<h2>Next Note</h2>
+<p>
+  Notice how Bonsai jumped dramatically once we switched from naive settings to Official Model-Card configs. In the next note we audit <strong>Naive vs. Official Configs</strong> across every benchmark and pit our rag-tag 3090 stack head-to-head against <strong>54.7 GB and 112.8 GB unquantized BF16 monoliths</strong> on H100/H200 GPUs.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>

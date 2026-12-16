@@ -4,7 +4,13 @@
     <title>Local AI Lab</title>
     <link>https://ianbruton.github.io/local-ai-lab/</link>
     <description>Empirical local LLM systems, benchmarks, and reproducible field notes.</description>
-    <lastBuildDate>Tue, 15 Dec 2026 11:00:36 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 11:00:35 +0000</lastBuildDate>
+    <item>
+      <title>Why 1D Binary Routers Collapse (and How a 4-Spoke 0.6B CPU Router Fixes It)</title>
+      <link>https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/</link>
+      <guid>https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/</guid>
+      <description>From 1D binary router failure (#677) to a 4-spoke radial entanglement Qwen3-0.6B router (#692 on 184 tasks: 90.76% routing / 93.71% kept at 4.9% escalation; #695 on 274 Official-Config tasks: 0.765 trap AUROC, catching 50% of double-fail traps at 15% escalation for 88.41% kept accuracy) running at 205 ms median on a Ryzen 7800X3D CPU with zero GPU VRAM.</description>
+    </item>
     <item>
       <title>EUR 219.99/mo Cloud Waitlist vs. One Paid-Off 24 GB RTX 3090</title>
       <link>https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/</link>

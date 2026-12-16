@@ -10,11 +10,11 @@
   <meta property="og:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
   <meta property="og:description" content="Empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
   <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/">
-  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/og-card.png">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
   <meta name="twitter:description" content="Empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
-  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/og-card.png">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/og-card.png">
   <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
   <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -55,6 +55,16 @@
       </ul>
     </section>
     <section class="post-list">
+      <a class="post-card" href="day-09-tiny-router-retraining/">
+        <div class="meta-row">
+          <span class="day-pill">Note #09</span>
+          <span>2026-12-16</span>
+          <span class="tag">Routing</span><span class="tag">Qwen3-0.6B</span><span class="tag">Radial Entanglement</span><span class="tag">CPU Sidecar</span><span class="tag">Control Plane</span>
+        </div>
+        <h2>Why 1D Binary Routers Collapse (and How a 4-Spoke 0.6B CPU Router Fixes It)</h2>
+        <p>From 1D binary router failure (#677) to a 4-spoke radial entanglement Qwen3-0.6B router (#692 on 184 tasks: 90.76% routing / 93.71% kept at 4.9% escalation; #695 on 274 Official-Config tasks: 0.765 trap AUROC, catching 50% of double-fail traps at 15% escalation for 88.41% kept accuracy) running at 205 ms median on a Ryzen 7800X3D CPU with zero GPU VRAM.</p>
+        <div style="font-size:13px;font-weight:700;color:#0369a1;">205.3 ms 7800X3D CPU median latency (0 MiB VRAM)  |  93.71% Kept acc on #692 (4.9% esc, beats Oracle)  |  50.0% traps Caught at 15% cloud esc on #695 (88.41% kept)</div>
+      </a>
       <a class="post-card" href="day-08-paid-off-3090-economics/">
         <div class="meta-row">
           <span class="day-pill">Note #08</span>
