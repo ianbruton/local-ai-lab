@@ -4,7 +4,13 @@
     <title>Local AI Lab</title>
     <link>https://ianbruton.github.io/local-ai-lab/</link>
     <description>Empirical local LLM systems, benchmarks, and reproducible field notes.</description>
-    <lastBuildDate>Wed, 16 Dec 2026 11:00:35 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 11:00:34 +0000</lastBuildDate>
+    <item>
+      <title>Read the Model Card, Then Beat the Monoliths: 5.93 GB Ternary + STE100 vs. 112.8 GB BF16</title>
+      <link>https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/</link>
+      <guid>https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/</guid>
+      <description>Side-by-side Naive vs. Official Playbook audit plus MEGA-5 BF16 monolith verification on H100 NVL and H200 SXM: 5.93 GB 1.76-bit Bonsai (93.9% HE+, 69.8% Multi-IF) beat both its 54.7 GB BF16 parent (90.9% / 67.7%) and 112.8 GB BF16 Qwen4-35B-A3B (92.1% / 41.7%), while ASD-STE100 lifted 4-bit Qwen4 (92.7% HE+) past unquantized BF16.</description>
+    </item>
     <item>
       <title>Why 1D Binary Routers Collapse (and How a 4-Spoke 0.6B CPU Router Fixes It)</title>
       <link>https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/</link>

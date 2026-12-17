@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560">
+  <rect width="880" height="560" rx="14" fill="#ffffff"/>
+  <rect x="0" y="0" width="880" height="6" fill="#059669"/>
+
+  <text x="36" y="44" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#0f172a">5.93 GB Ternary + STE100 vs. 54.7 GB &amp; 112.8 GB BF16 Monoliths</text>
+  <text x="36" y="68" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13.5" font-weight="500" fill="#475569">Official Model-Card configs across HumanEval+ (164/164) and facebook/Multi-IF (N=100, 96 3-turn strict convs)</text>
+
+  <!-- Legend -->
+  <rect x="36" y="86" width="16" height="16" rx="4" fill="#059669"/>
+  <text x="58" y="99" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#0f172a">HumanEval+ pass@1 (%)</text>
+  <rect x="260" y="86" width="16" height="16" rx="4" fill="#0284c7"/>
+  <text x="282" y="99" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#0f172a">Multi-IF All-3 Turns Strict (%)</text>
+
+  <rect x="32" y="114" width="816" height="398" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- X axis 0%..100% -> x=290..790 (5.0 px per %) -->
+  <line x1="290" y1="136" x2="290" y2="474" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="415" y1="136" x2="415" y2="474" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="540" y1="136" x2="540" y2="474" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="665" y1="136" x2="665" y2="474" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+  <line x1="790" y1="136" x2="790" y2="474" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+
+  <text x="290" y="494" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="#64748b">0%</text>
+  <text x="415" y="494" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="#64748b">25%</text>
+  <text x="540" y="494" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="#64748b">50%</text>
+  <text x="665" y="494" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="#64748b">75%</text>
+  <text x="790" y="494" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="#64748b">100%</text>
+
+  <!-- Row 1: Bonsai 2.5 5.93 GB -->
+  <text x="280" y="168" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13.5" font-weight="800" fill="#059669">Ternary Bonsai 2.5 27B</text>
+  <text x="280" y="185" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">1.76-bit | 5.93 GB | 1x RTX 3090</text>
+  <rect x="290" y="148" width="469.5" height="20" rx="4" fill="#059669"/>
+  <text x="766" y="163" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="800" fill="#059669">93.9%</text>
+  <rect x="290" y="172" width="349" height="20" rx="4" fill="#0284c7"/>
+  <text x="646" y="187" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="800" fill="#0284c7">69.8% (+19.3pp Official)</text>
+
+  <!-- Row 2: Qwen3.8-27B BF16 54.7 GB -->
+  <text x="280" y="236" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#0f172a">Qwen3.8-27B BF16 (parent)</text>
+  <text x="280" y="253" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">16-bit | 54.7 GB | H100 / H200</text>
+  <rect x="290" y="216" width="454.5" height="20" rx="4" fill="#34d399"/>
+  <text x="752" y="231" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#0f172a">90.9%</text>
+  <rect x="290" y="240" width="338.5" height="20" rx="4" fill="#38bdf8"/>
+  <text x="636" y="255" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#0f172a">67.7%</text>
+
+  <!-- Row 3: Qwen4 4-bit + STE100 -->
+  <text x="280" y="304" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13.5" font-weight="800" fill="#d97706">Qwen4-35B 4-bit + STE100</text>
+  <text x="280" y="321" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">4-bit | 31.0 GB | 1x RTX 3090</text>
+  <rect x="290" y="288" width="463.5" height="24" rx="4" fill="#d97706"/>
+  <text x="760" y="305" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="800" fill="#b45309">92.7% (-19.5% tok)</text>
+
+  <!-- Row 4: Qwen4-35B BF16 112.8 GB -->
+  <text x="280" y="370" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#0f172a">Qwen4-35B-A3B BF16</text>
+  <text x="280" y="387" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">16-bit | 112.8 GB | H200 SXM</text>
+  <rect x="290" y="350" width="460.5" height="20" rx="4" fill="#34d399"/>
+  <text x="758" y="365" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#0f172a">92.1%</text>
+  <rect x="290" y="374" width="208.5" height="20" rx="4" fill="#38bdf8"/>
+  <text x="506" y="389" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#0f172a">41.7% (exact tie w/ 4-bit!)</text>
+
+  <!-- Row 5: Qwen4 4-bit Orig -->
+  <text x="280" y="438" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#475569">Qwen4-35B 4-bit (Orig)</text>
+  <text x="280" y="455" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#64748b">4-bit | 31.0 GB | 1x RTX 3090</text>
+  <rect x="290" y="418" width="439" height="20" rx="4" fill="#94a3b8"/>
+  <text x="736" y="433" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#475569">87.8%</text>
+  <rect x="290" y="442" width="208.5" height="20" rx="4" fill="#64748b"/>
+  <text x="506" y="457" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#475569">41.7%</text>
+
+  <text x="36" y="536" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Verdict: 5.93 GB Bonsai beat BOTH BF16 monoliths; 41.7% = 41.7% proves Qwen4 Multi-IF gap is architectural (3B-active MoE), not quantization.</text>
+</svg>

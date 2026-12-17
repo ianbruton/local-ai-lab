@@ -10,11 +10,11 @@
   <meta property="og:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
   <meta property="og:description" content="Empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
   <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/">
-  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/og-card.png">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
   <meta name="twitter:description" content="Empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
-  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/og-card.png">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/og-card.png">
   <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
   <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -55,6 +55,16 @@
       </ul>
     </section>
     <section class="post-list">
+      <a class="post-card" href="day-10-config-discipline-and-bf16-monoliths/">
+        <div class="meta-row">
+          <span class="day-pill">Note #10</span>
+          <span>2026-12-17</span>
+          <span class="tag">Quantization</span><span class="tag">BF16</span><span class="tag">Config Discipline</span><span class="tag">Bonsai 2.5</span><span class="tag">Qwen4</span><span class="tag">H200</span>
+        </div>
+        <h2>Read the Model Card, Then Beat the Monoliths: 5.93 GB Ternary + STE100 vs. 112.8 GB BF16</h2>
+        <p>Side-by-side Naive vs. Official Playbook audit plus MEGA-5 BF16 monolith verification on H100 NVL and H200 SXM: 5.93 GB 1.76-bit Bonsai (93.9% HE+, 69.8% Multi-IF) beat both its 54.7 GB BF16 parent (90.9% / 67.7%) and 112.8 GB BF16 Qwen4-35B-A3B (92.1% / 41.7%), while ASD-STE100 lifted 4-bit Qwen4 (92.7% HE+) past unquantized BF16.</p>
+        <div style="font-size:13px;font-weight:700;color:#0369a1;">+19.3 pp Bonsai Multi-IF lift via Official Config (69.8%)  |  5.93 vs 112.8 GB 1.76-bit Bonsai beats BF16 on HE+ &amp; Multi-IF  |  41.7% = 41.7% Qwen4 4-bit matches BF16 on Multi-IF (arch gap)</div>
+      </a>
       <a class="post-card" href="day-09-tiny-router-retraining/">
         <div class="meta-row">
           <span class="day-pill">Note #09</span>

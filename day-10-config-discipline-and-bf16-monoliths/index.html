@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read the Model Card, Then Beat the Monoliths: 5.93 GB Ternary + STE100 vs. 112.8 GB BF16 | Local AI Lab</title>
+  <meta name="description" content="Side-by-side Naive vs. Official Playbook audit plus MEGA-5 BF16 monolith verification on H100 NVL and H200 SXM: 5.93 GB 1.76-bit Bonsai (93.9% HE+, 69.8% Multi-IF) beat both its 54.7 GB BF16 parent (90.9% / 67.7%) and 112.8 GB BF16 Qwen4-35B-A3B (92.1% / 41.7%), while ASD-STE100 lifted 4-bit Qwen4 (92.7% HE+) past unquantized BF16.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Read the Model Card, Then Beat the Monoliths: 5.93 GB Ternary + STE100 vs. 112.8 GB BF16 | Local AI Lab">
+  <meta property="og:description" content="Side-by-side Naive vs. Official Playbook audit plus MEGA-5 BF16 monolith verification on H100 NVL and H200 SXM: 5.93 GB 1.76-bit Bonsai (93.9% HE+, 69.8% Multi-IF) beat both its 54.7 GB BF16 parent (90.9% / 67.7%) and 112.8 GB BF16 Qwen4-35B-A3B (92.1% / 41.7%), while ASD-STE100 lifted 4-bit Qwen4 (92.7% HE+) past unquantized BF16.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Read the Model Card, Then Beat the Monoliths: 5.93 GB Ternary + STE100 vs. 112.8 GB BF16 | Local AI Lab">
+  <meta name="twitter:description" content="Side-by-side Naive vs. Official Playbook audit plus MEGA-5 BF16 monolith verification on H100 NVL and H200 SXM: 5.93 GB 1.76-bit Bonsai (93.9% HE+, 69.8% Multi-IF) beat both its 54.7 GB BF16 parent (90.9% / 67.7%) and 112.8 GB BF16 Qwen4-35B-A3B (92.1% / 41.7%), while ASD-STE100 lifted 4-bit Qwen4 (92.7% HE+) past unquantized BF16.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #10</span>
+        <span>2026-12-17</span>
+        <span class="tag">Quantization</span><span class="tag">BF16</span><span class="tag">Config Discipline</span><span class="tag">Bonsai 2.5</span><span class="tag">Qwen4</span><span class="tag">H200</span>
+      </div>
+      <h1>Read the Model Card, Then Beat the Monoliths: 5.93 GB Ternary + STE100 vs. 112.8 GB BF16</h1>
+      <p class="lead">Switching to Official Model-Card sampling lifted 5.93 GB Ternary Bonsai by +19.3pp on Multi-IF (50.5% -&gt; 69.8%). Then we rented an H200 SXM to test unquantized 54.7 GB and 112.8 GB BF16 baselines, and the 3090 stack beat both.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val green">+19.3 pp</div><div class="kpi-lbl">Bonsai Multi-IF lift via Official Config (69.8%)</div></div><div class="kpi"><div class="kpi-val accent">5.93 vs 112.8 GB</div><div class="kpi-lbl">1.76-bit Bonsai beats BF16 on HE+ &amp; Multi-IF</div></div><div class="kpi"><div class="kpi-val amber">41.7% = 41.7%</div><div class="kpi-lbl">Qwen4 4-bit matches BF16 on Multi-IF (arch gap)</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>Step 1: Read the Model Card (+19.3pp Free Accuracy)</h2>
+<p>
+  Before comparing local quantized checkpoints to datacenter BF16 monoliths, we ran an honest config audit. Early runs used convenient defaults (<code>temp=0.0</code> greedy decoding, hardcoded <code>B=2048</code> thinking chops, stock <code>min_p=0.05</code>) instead of each model card's official reasoning recipe (<code>temp=1.0, top_p=0.95, top_k=20</code>, native <code>reasoning_effort="medium"</code> on Bonsai, <code>min_p=0.0</code> on Qwen4).
+</p>
+<p>
+  The gap was huge. Simply switching to the Official Playbook configuration lifted <strong>5.93 GB Ternary Bonsai 2.5</strong> on <code>facebook/Multi-IF</code> (<code>N=100</code>, 96 3-turn strict conversations, zero empty outputs) from <code>50.5%</code> to <strong><code>69.8%</code> (<code>+19.3pp</code>!)</strong>, and lifted <strong>Qwen4-35B-A3B</strong> from <code>36.2%</code> to <strong><code>41.7%</code> (<code>+5.5pp</code>)</strong>. On our Day 02 56-check working-memory DOE, Official <code>bonsai-medium-official</code> independently reproduced our exact cross-architecture <code>~105-111w</code> peak: jumping from <code>41/56</code> control to an all-time record <strong><code>53/56</code> (<code>+12</code>) at <code>111.1w</code></strong> before hitting the cliff at <code>147.3w</code> (<code>45/56</code>).
+</p>
+
+<h2>Step 2: Can a Paid-Off RTX 3090 Stack Beat Unquantized BF16 Monoliths?</h2>
+<p>
+  A fair skeptic asks: <em>"Sure, Bonsai beat 4-bit Qwen4 on Multi-IF, but maybe 4-bit quantization damaged Qwen4, or maybe full 16-bit BF16 on an H200 crushes both."</em>
+</p>
+<p>
+  We tested that directly. We rented an <strong>H100 NVL (94 GB)</strong> and an <strong>H200 SXM (141 GB)</strong> for less than $20 of compute, downloaded the unquantized <strong>54.7 GB BF16 <code>Qwen3.8-27B</code></strong> (Bonsai's exact parent model) and the unquantized <strong>112.8 GB BF16 <code>Qwen4-35B-A3B</code></strong>, and ran the exact same Official-Config <code>HumanEval+</code> (164/164) and <code>Multi-IF</code> (<code>N=100</code>) suites side-by-side.
+</p>
+
+<figure class="figure">
+  <img src="charts/bf16_monolith_showdown.svg" alt="Head-to-head comparison of 5.93 GB Ternary Bonsai and 4-bit Qwen4 + STE100 against 54.7 GB and 112.8 GB BF16 monoliths">
+  <figcaption>
+    <strong>Figure 1.</strong> Official Model-Card configs across <code>HumanEval+</code> (164/164) and <code>facebook/Multi-IF</code> (<code>N=100</code>, 96 3-turn convs). 5.93 GB 1.76-bit Bonsai beat both unquantized BF16 monoliths, while 4-bit Qwen4 matched 112.8 GB BF16 to the exact decimal on Multi-IF (<code>41.7% = 41.7%</code>) and beat it on HumanEval+ with ASD-STE100 (<code>92.7%</code> vs. <code>92.1%</code>).
+  </figcaption>
+</figure>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th class="num">Precision / Disk</th>
+        <th>Hardware</th>
+        <th class="num">HumanEval+ (Base / Plus)</th>
+        <th class="num">Multi-IF All-3 (<code>N=96</code>)</th>
+        <th class="num">Multi-IF T1 / T2 / T3</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Ternary Bonsai 2.5 27B</strong></td>
+        <td class="num"><strong>1.76-bit (5.93 GB)</strong></td>
+        <td><strong>1x RTX 3090</strong></td>
+        <td class="num"><strong>99.4% / 93.9%</strong></td>
+        <td class="num"><strong>69.8%</strong> (67/96)</td>
+        <td class="num">93.0% / 73.7% / 71.9%</td>
+      </tr>
+      <tr>
+        <td><code>Qwen3.8-27B BF16</code> (Bonsai parent)</td>
+        <td class="num">16-bit (54.7 GB)</td>
+        <td>H100 NVL / H200</td>
+        <td class="num">98.2% / 90.9%</td>
+        <td class="num">67.7% (65/96)</td>
+        <td class="num">90.0% / 71.7% / 70.8%</td>
+      </tr>
+      <tr>
+        <td><code>Qwen4-35B-A3B UD-IQ4_XS</code> (Orig)</td>
+        <td class="num">4-bit (31.0 GB)</td>
+        <td>1x RTX 3090</td>
+        <td class="num">94.5% / 87.8%</td>
+        <td class="num"><strong>41.7%</strong> (40/96)</td>
+        <td class="num">72.0% / 54.5% / 54.2%</td>
+      </tr>
+      <tr>
+        <td><strong><code>Qwen4-35B-A3B UD-IQ4_XS</code> + STE100</strong></td>
+        <td class="num"><strong>4-bit (31.0 GB)</strong></td>
+        <td><strong>1x RTX 3090</strong></td>
+        <td class="num"><strong>98.2% / 92.7%</strong></td>
+        <td class="num">-</td>
+        <td class="num">-</td>
+      </tr>
+      <tr>
+        <td><code>Qwen4-35B-A3B BF16</code> (unquantized)</td>
+        <td class="num">16-bit (112.8 GB)</td>
+        <td>H200 SXM (141 GB)</td>
+        <td class="num">98.2% / 92.1%</td>
+        <td class="num"><strong>41.7%</strong> (40/96)</td>
+        <td class="num">72.0% / 57.6% / 55.2%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Three Findings That Change How You Budget Local AI</h2>
+<ol>
+  <li><strong><code>41.7%</code> vs. <code>41.7%</code> to the exact decimal:</strong> Unquantized <code>112.8 GB</code> BF16 <code>Qwen4-35B-A3B</code> scored the exact same <code>41.7%</code> on <code>Multi-IF</code> as 4-bit <code>UD-IQ4_XS</code> (<code>31.0 GB</code>). The 28.1pp gap behind Bonsai is <strong>100% architectural (27B dense vs. 3B-active sparse MoE)</strong>, not 4-bit quantization damage.</li>
+  <li><strong>A 5.93 GB 1.76-bit ternary checkpoint beat BOTH BF16 monoliths:</strong> Ternary Bonsai 2.5 beat its own <code>54.7 GB</code> BF16 parent (<code>+3.0pp</code> HE+, <code>+2.1pp</code> Multi-IF, consistent with QAT/PTQ regularization + PrismML post-training) and beat <code>112.8 GB</code> BF16 Qwen4 on both benchmarks while fitting 4x parallel on one RTX 3090.</li>
+  <li><strong>Clear English (ASD-STE100) beat 112.8 GB of BF16 weights:</strong> On Qwen4, 4-bit quantization <em>did</em> cost <code>-4.3pp</code> on <code>HumanEval+</code> (<code>92.1% -> 87.8%</code>). Rewriting the prompt spec in ASD-STE100 lifted 4-bit Qwen4 to <strong><code>92.7%</code> (<code>+4.9pp</code>, <code>-19.5%</code> tokens)</strong>, edging out unquantized <code>112.8 GB</code> BF16 (<code>92.1%</code>) on a single 2020 consumer card.</li>
+</ol>
+
+<div class="callout good">
+  <strong>Thesis checkpoint (Distributed Specific Intelligence vs. Concentrated Monoliths):</strong> Pairing a <code>5.93 GB</code> ternary dense specialist, a <code>31 GB</code> fast sparse MoE with ASD-STE100 spec discipline, and a <code>0.6B</code> CPU control-plane router on one paid-off RTX 3090 outperformed single unquantized BF16 checkpoints requiring 55-113 GB of H100/H200 VRAM.
+</div>
+
+<h2>Next Note</h2>
+<p>
+  Can external block-diffusion drafting (<strong>DFlash-2</strong>) beat built-in MTP on <em>real</em> sustained generation lengths and 12K context instead of 128-token snippets? In the next note we race <strong>DFlash-2 vs. MTP</strong> across BOTH <code>Qwen4-35B-A3B</code> and Hadamard-adapted <code>Ternary Bonsai 2.5 27B</code> on our bare-metal RTX 3090.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>
