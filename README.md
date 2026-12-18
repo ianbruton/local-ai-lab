@@ -4,6 +4,7 @@ Read the formatted HTML field notes and charts here: **[https://ianbruton.github
 
 ## Published Field Notes
 
+- **Note #11 (2026-12-18):** [DFlash-2 vs. MTP on Legitimate Lengths: Qwen4-35B-A3B and Bonsai 2.5 on RTX 3090](https://ianbruton.github.io/local-ai-lab/day-11-dflash2-vs-mtp-legitimate-lengths/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup)
 - **Note #10 (2026-12-17):** [Read the Model Card, Then Beat the Monoliths: 5.93 GB Ternary + STE100 vs. 112.8 GB BF16](https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup)
 - **Note #09 (2026-12-16):** [Why 1D Binary Routers Collapse (and How a 4-Spoke 0.6B CPU Router Fixes It)](https://ianbruton.github.io/local-ai-lab/day-09-tiny-router-retraining/) | [Code & Configs](https://github.com/ianbruton/qwen4-35b-local-setup)
 - **Note #08 (2026-12-15):** [EUR 219.99/mo Cloud Waitlist vs. One Paid-Off 24 GB RTX 3090](https://ianbruton.github.io/local-ai-lab/day-08-paid-off-3090-economics/) | [Code & Configs](https://github.com/ianbruton/colab-h100-availability-audit)

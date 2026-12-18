@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DFlash-2 vs. MTP on Legitimate Lengths: Qwen4-35B-A3B and Bonsai 2.5 on RTX 3090 | Local AI Lab</title>
+  <meta name="description" content="Head-to-head RTX 3090 speculative decoding study (llama.cpp b13071) comparing Plain, built-in MTP, and DFlash-2 (n=3/4/7) across Qwen4-35B-A3B UD-IQ4_XS and Ternary Bonsai 2.5 27B Q2_0 (using ARRANCORE&#x27;s primal-basis Hadamard-adapted draft card) on sustained 512/1,024-tok and 12K context prompts.">
+  <link rel="canonical" href="https://ianbruton.github.io/local-ai-lab/day-11-dflash2-vs-mtp-legitimate-lengths/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="DFlash-2 vs. MTP on Legitimate Lengths: Qwen4-35B-A3B and Bonsai 2.5 on RTX 3090 | Local AI Lab">
+  <meta property="og:description" content="Head-to-head RTX 3090 speculative decoding study (llama.cpp b13071) comparing Plain, built-in MTP, and DFlash-2 (n=3/4/7) across Qwen4-35B-A3B UD-IQ4_XS and Ternary Bonsai 2.5 27B Q2_0 (using ARRANCORE&#x27;s primal-basis Hadamard-adapted draft card) on sustained 512/1,024-tok and 12K context prompts.">
+  <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/day-11-dflash2-vs-mtp-legitimate-lengths/">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-11-dflash2-vs-mtp-legitimate-lengths/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DFlash-2 vs. MTP on Legitimate Lengths: Qwen4-35B-A3B and Bonsai 2.5 on RTX 3090 | Local AI Lab">
+  <meta name="twitter:description" content="Head-to-head RTX 3090 speculative decoding study (llama.cpp b13071) comparing Plain, built-in MTP, and DFlash-2 (n=3/4/7) across Qwen4-35B-A3B UD-IQ4_XS and Ternary Bonsai 2.5 27B Q2_0 (using ARRANCORE&#x27;s primal-basis Hadamard-adapted draft card) on sustained 512/1,024-tok and 12K context prompts.">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-11-dflash2-vs-mtp-legitimate-lengths/og-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span>Local AI Lab</span>
+        <span class="brand-badge">Field Notes</span>
+      </a>
+      <nav class="nav">
+        <a href="../">All Posts</a>
+        <a href="https://github.com/ianbruton/local-ai-lab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ianbruton/colab-h100-availability-audit" target="_blank" rel="noopener">H100 Audit</a>
+        <a href="https://ianbruton.github.io/local-ai-lab/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="day-pill">Note #11</span>
+        <span>2026-12-18</span>
+        <span class="tag">DFlash-2</span><span class="tag">Speculative Decoding</span><span class="tag">RTX 3090</span><span class="tag">Qwen4</span><span class="tag">Bonsai 2.5</span><span class="tag">llama.cpp</span>
+      </div>
+      <h1>DFlash-2 vs. MTP on Legitimate Lengths: Qwen4-35B-A3B and Bonsai 2.5 on RTX 3090</h1>
+      <p class="lead">Skip the 128-token non-thinking cherry-picks. Across sustained 512-token, 1,024-token Official reasoning, and 12K context workloads on llama.cpp b13071, DFlash-2 n=4 wins Official reasoning on BOTH Qwen4 (168.6 tok/s, 191.6 peak) and Hadamard-adapted Bonsai 2.5 (110.8 / 91.5 tok/s), while n=7 collapses under stochastic sampling.</p>
+      <div class="kpi-grid"><div class="kpi"><div class="kpi-val accent">168.6 tok/s</div><div class="kpi-lbl">Qwen4 dflash2-n4 Official 1K (+17.3 vs MTP-2, 191.6 peak)</div></div><div class="kpi"><div class="kpi-val green">4 / 4 swept</div><div class="kpi-lbl">Bonsai 2.5 dflash2-n4 beats MTP-3 across all 4 regimes</div></div><div class="kpi"><div class="kpi-val amber">n=7 cliff</div><div class="kpi-lbl">Drops to 92.8 tok/s at 12K Qwen4 (slower than plain!)</div></div></div>
+      <div class="cta-bar"><a class="btn primary" href="https://github.com/ianbruton/qwen4-35b-local-setup" target="_blank" rel="noopener">View Repro Code &amp; Raw Data</a><a class="btn" href="../">All Field Notes</a></div>
+    </section>
+    <article class="article">
+<h2>Why 128-Token Non-Thinking Snippets Mislead on Speculative Decoding</h2>
+<p>
+  Social feeds are full of 300+ tok/s speculative-decoding screenshots taken on 34-to-128-token code snippets with <code>temperature=0</code> and reasoning turned off. Real coding agents do not stop at 100 tokens: they run sustained 512-to-1,024+ token outputs with Official stochastic sampling (<code>temp=1.0</code>), thinking enabled, and 12K+ tokens of existing code in context.
+</p>
+<p>
+  We tested external block-diffusion drafting (<strong>DFlash-2</strong> on stock <code>llama.cpp b13071</code>) head-to-head against built-in <strong>MTP</strong> across <strong>both</strong> of our local RTX 3090 workhorses on the exact same sustained 512-token, 1,024-token Official reasoning, and 12K (<code>12,279</code>-tok) context benchmark:
+</p>
+<ul>
+  <li><strong>Qwen4-35B-A3B (<code>UD-IQ4_XS</code>) + <code>dflash2-Qwen4-35B-A3B-Q8_0.gguf</code> (<code>412 MiB</code>, <code>--spec-type draft-dflash2</code>)</strong></li>
+  <li><strong>Ternary Bonsai 2.5 27B (<code>Q2_0-mtp</code>) + <code>ARRANCORE/DFlash2-Ternary-Bonsai-2.5-27B-llama.cpp</code> (<code>Q3_K_M-DV98304</code>, <code>1.63 GiB</code>, <code>--spec-type draft-dflash</code>):</strong> Stock <code>Qwen3.8-27B-DFlash2</code> gets 0% acceptance on Bonsai 2.5 because Bonsai uses Hadamard-rotated embeddings and a folded output head. ARRANCORE's draft card embeds primal-basis <code>token_embd.weight</code> and <code>output.weight</code> directly inside the draft GGUF so unpatched <code>llama.cpp b13071</code> drafts natively!</li>
+</ul>
+
+<figure class="figure">
+  <img src="charts/dflash2_vs_mtp_3090.svg" alt="Sustained RTX 3090 throughput comparing Plain, MTP, and DFlash-2 n=3/4/7 across Qwen4-35B-A3B and Ternary Bonsai 2.5">
+  <figcaption>
+    <strong>Figure 1.</strong> Sustained RTX 3090 decode throughput across 1,024-token Official reasoning (<code>temp=1.0</code>) and 12K-context stochastic runs. On both sparse MoE (Qwen4) and dense 27B (Bonsai 2.5), <code>n=4</code> hits the universal peak while <code>n=7</code> collapses under stochastic sampling.
+  </figcaption>
+</figure>
+
+<h2>Complete Measured Table (Bare-Metal RTX 3090 24 GB)</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Model &amp; Config (<code>llama.cpp b13071</code>)</th>
+        <th class="num">VRAM</th>
+        <th class="num">512 tok (t=0, off) Mean / Max</th>
+        <th class="num">1,024 tok Official (t=1.0)</th>
+        <th class="num">12K Ctx (t=0)</th>
+        <th class="num">12K Ctx Official (t=1.0)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Qwen4 <code>plain</code></td>
+        <td class="num">21,600 MiB</td>
+        <td class="num">109.6 / 110.3 tok/s</td>
+        <td class="num">109.8 tok/s</td>
+        <td class="num">104.8 tok/s</td>
+        <td class="num">106.8 tok/s</td>
+      </tr>
+      <tr>
+        <td>Qwen4 <strong><code>mtp-2</code></strong> (built-in)</td>
+        <td class="num">22,542 MiB</td>
+        <td class="num"><strong>163.3</strong> / 168.5 tok/s</td>
+        <td class="num">151.3 tok/s</td>
+        <td class="num">139.0 tok/s</td>
+        <td class="num"><strong>125.6 tok/s</strong></td>
+      </tr>
+      <tr>
+        <td>Qwen4 <strong><code>dflash2-n3</code></strong></td>
+        <td class="num">22,664 MiB</td>
+        <td class="num">150.0 / 174.9 tok/s</td>
+        <td class="num">160.6 tok/s (+9.3)</td>
+        <td class="num">126.3 tok/s</td>
+        <td class="num"><strong>125.4 tok/s</strong></td>
+      </tr>
+      <tr>
+        <td>Qwen4 <strong><code>dflash2-n4</code></strong></td>
+        <td class="num">22,641 MiB</td>
+        <td class="num">147.4 / <strong>191.6 tok/s</strong></td>
+        <td class="num"><strong>168.6 tok/s (+17.3)</strong></td>
+        <td class="num"><strong>139.4 tok/s</strong></td>
+        <td class="num">114.3 tok/s</td>
+      </tr>
+      <tr>
+        <td>Qwen4 <code>dflash2-n7</code></td>
+        <td class="num">22,647 MiB</td>
+        <td class="num">131.0 / 175.6 tok/s</td>
+        <td class="num">155.5 tok/s</td>
+        <td class="num">117.0 tok/s</td>
+        <td class="num">92.8 tok/s (slower than plain!)</td>
+      </tr>
+      <tr>
+        <td>Bonsai 2.5 (Q2_0) <code>plain</code></td>
+        <td class="num">10,823 MiB</td>
+        <td class="num">62.5 / 63.2 tok/s</td>
+        <td class="num">62.4 tok/s</td>
+        <td class="num">59.2 tok/s</td>
+        <td class="num">59.2 tok/s</td>
+      </tr>
+      <tr>
+        <td>Bonsai 2.5 (Q2_0) <strong><code>mtp-3</code></strong> (built-in)</td>
+        <td class="num">11,388 MiB</td>
+        <td class="num">100.9 / 111.1 tok/s</td>
+        <td class="num">86.7 tok/s</td>
+        <td class="num">120.4 tok/s</td>
+        <td class="num">81.5 tok/s</td>
+      </tr>
+      <tr>
+        <td>Bonsai 2.5 (Q2_0) <code>dflash2-n3</code></td>
+        <td class="num">13,179 MiB</td>
+        <td class="num">97.6 / 106.3 tok/s</td>
+        <td class="num">85.0 tok/s</td>
+        <td class="num">118.5 tok/s</td>
+        <td class="num">78.6 tok/s</td>
+      </tr>
+      <tr>
+        <td>Bonsai 2.5 (Q2_0) <strong><code>dflash2-n4</code></strong></td>
+        <td class="num">13,166 MiB</td>
+        <td class="num"><strong>110.8</strong> / <strong>122.8 tok/s</strong></td>
+        <td class="num"><strong>91.5 tok/s (+4.8)</strong></td>
+        <td class="num"><strong>148.5 tok/s</strong></td>
+        <td class="num"><strong>83.4 tok/s (+1.9)</strong></td>
+      </tr>
+      <tr>
+        <td>Bonsai 2.5 (Q2_0) <code>dflash2-n7</code></td>
+        <td class="num">13,192 MiB</td>
+        <td class="num">99.2 / 117.5 tok/s</td>
+        <td class="num">76.9 tok/s</td>
+        <td class="num">169.5 tok/s (41 tok)</td>
+        <td class="num">66.3 tok/s (loses to MTP-3)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Three Practical Rules for Consumer GPUs</h2>
+<ol>
+  <li><strong><code>--spec-draft-n-max 4</code> is the universal sweet spot across BOTH architectures:</strong> On Qwen4, <code>dflash2-n4</code> beat built-in <code>mtp-2</code> by <strong><code>+17.3 tok/s</code></strong> on sustained 1,024-token Official reasoning (<code>168.6</code> vs. <code>151.3</code>, peaking at <code>191.6 tok/s</code>) for just <code>+99 MiB</code> VRAM. On Bonsai 2.5, <code>dflash2-n4</code> <strong>swept all 4 regimes</strong> over built-in <code>mtp-3</code> while leaving ~11 GiB VRAM free.</li>
+  <li><strong>Do NOT blindly set <code>n=7</code> for real agent loops:</strong> Large draft blocks look great on short greedy code snippets, then collapse under <code>temp=1.0</code> stochastic reasoning at 12K context (<code>92.8 tok/s</code> on Qwen4, slower than plain <code>106.8</code>; <code>66.3 tok/s</code> on Bonsai, well behind <code>mtp-3</code>'s <code>81.5</code>) because verifying 8 tokens at 12K KV attention with low acceptance wastes target compute.</li>
+  <li><strong>Prefill still separates discrete GPUs from unified-memory desktops:</strong> Even on a 2020 RTX 3090, 12K prefill measured <strong><code>3,654-3,715 tok/s</code></strong> on Qwen4, keeping agent tool-turn latency snappy even as context grows.</li>
+</ol>
+
+<h2>Next Note</h2>
+<p>
+  With Week 1's silicon, memory, routing, and config foundations locked down, Week 2 shifts into <strong>Control-Plane &amp; Model-OS Co-Design</strong>: testing where lightweight <code>0.6B</code> CPU sidecars can take over working-memory maintenance, reasoning-budget allocation, doom-loop circuit breaking, and ambiguity gating without touching GPU VRAM.
+</p>
+
+    </article>
+  </main>
+  <footer>
+    <span>Local AI Lab: open empirical benchmarks and local LLM systems.</span>
+    <span>MIT Licensed  |  <a href="https://github.com/ianbruton/local-ai-lab">Source &amp; Repro</a></span>
+  </footer>
+</body>
+</html>

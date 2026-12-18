@@ -10,11 +10,11 @@
   <meta property="og:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
   <meta property="og:description" content="Empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
   <meta property="og:url" content="https://ianbruton.github.io/local-ai-lab/">
-  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/og-card.png">
+  <meta property="og:image" content="https://ianbruton.github.io/local-ai-lab/day-11-dflash2-vs-mtp-legitimate-lengths/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Local AI Lab | Empirical Local LLM Benchmarks &amp; Field Notes">
   <meta name="twitter:description" content="Empirical field notes on local LLM systems, quantization, agent working memory, and reproducible benchmarks.">
-  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/og-card.png">
+  <meta name="twitter:image" content="https://ianbruton.github.io/local-ai-lab/day-11-dflash2-vs-mtp-legitimate-lengths/og-card.png">
   <link rel="alternate" type="application/rss+xml" title="Local AI Lab RSS" href="https://ianbruton.github.io/local-ai-lab/feed.xml">
   <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -55,6 +55,16 @@
       </ul>
     </section>
     <section class="post-list">
+      <a class="post-card" href="day-11-dflash2-vs-mtp-legitimate-lengths/">
+        <div class="meta-row">
+          <span class="day-pill">Note #11</span>
+          <span>2026-12-18</span>
+          <span class="tag">DFlash-2</span><span class="tag">Speculative Decoding</span><span class="tag">RTX 3090</span><span class="tag">Qwen4</span><span class="tag">Bonsai 2.5</span><span class="tag">llama.cpp</span>
+        </div>
+        <h2>DFlash-2 vs. MTP on Legitimate Lengths: Qwen4-35B-A3B and Bonsai 2.5 on RTX 3090</h2>
+        <p>Head-to-head RTX 3090 speculative decoding study (llama.cpp b13071) comparing Plain, built-in MTP, and DFlash-2 (n=3/4/7) across Qwen4-35B-A3B UD-IQ4_XS and Ternary Bonsai 2.5 27B Q2_0 (using ARRANCORE&#x27;s primal-basis Hadamard-adapted draft card) on sustained 512/1,024-tok and 12K context prompts.</p>
+        <div style="font-size:13px;font-weight:700;color:#0369a1;">168.6 tok/s Qwen4 dflash2-n4 Official 1K (+17.3 vs MTP-2, 191.6 peak)  |  4 / 4 swept Bonsai 2.5 dflash2-n4 beats MTP-3 across all 4 regimes  |  n=7 cliff Drops to 92.8 tok/s at 12K Qwen4 (slower than plain!)</div>
+      </a>
       <a class="post-card" href="day-10-config-discipline-and-bf16-monoliths/">
         <div class="meta-row">
           <span class="day-pill">Note #10</span>

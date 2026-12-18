@@ -4,7 +4,13 @@
     <title>Local AI Lab</title>
     <link>https://ianbruton.github.io/local-ai-lab/</link>
     <description>Empirical local LLM systems, benchmarks, and reproducible field notes.</description>
-    <lastBuildDate>Thu, 17 Dec 2026 11:00:34 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 11:00:28 +0000</lastBuildDate>
+    <item>
+      <title>DFlash-2 vs. MTP on Legitimate Lengths: Qwen4-35B-A3B and Bonsai 2.5 on RTX 3090</title>
+      <link>https://ianbruton.github.io/local-ai-lab/day-11-dflash2-vs-mtp-legitimate-lengths/</link>
+      <guid>https://ianbruton.github.io/local-ai-lab/day-11-dflash2-vs-mtp-legitimate-lengths/</guid>
+      <description>Head-to-head RTX 3090 speculative decoding study (llama.cpp b13071) comparing Plain, built-in MTP, and DFlash-2 (n=3/4/7) across Qwen4-35B-A3B UD-IQ4_XS and Ternary Bonsai 2.5 27B Q2_0 (using ARRANCORE&#x27;s primal-basis Hadamard-adapted draft card) on sustained 512/1,024-tok and 12K context prompts.</description>
+    </item>
     <item>
       <title>Read the Model Card, Then Beat the Monoliths: 5.93 GB Ternary + STE100 vs. 112.8 GB BF16</title>
       <link>https://ianbruton.github.io/local-ai-lab/day-10-config-discipline-and-bf16-monoliths/</link>
